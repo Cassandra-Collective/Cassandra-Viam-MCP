@@ -1,0 +1,6 @@
+# Araç zinciri, TEST EDİLEN sürüme sabitlenir (M0'da 1.88'di; 1.88 hiç denenmediği için 1.89.0'a yükseltildi).
+# rmcp 3.x en az 1.88 ister. Yükseltmek bilinçli bir commit olmalı; CI aynı dosyayı kullanır.
+[toolchain]
+channel = "1.89.0"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
