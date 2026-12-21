@@ -18,7 +18,7 @@ Phase 0 starts with a pinned Rust and MCP compatibility spike, the first Cassand
 
 ## Implementation status
 
-Phase 0 (M0: pinned toolchain, v1 contracts, fixtures, stdio MCP process) and M1 (SQLite storage, immutable revisions, publications, FTS5 projection) are implemented and tested. Build and run notes, task status, and known limits are in [Implementation status](docs/implementation.md) and [M1 storage design](docs/m1-storage.md). Open design decisions are recorded under [docs/decisions](docs/decisions/0001-fts-ranking-and-scope-isolation.md).
+Phase 0 (M0: pinned toolchain, v1 contracts, fixtures, stdio MCP process), M1 (SQLite storage, immutable revisions, publications, FTS5 projection) and M2 (hardened Git sync, path policy, mapping, leases, scheduling, publication) are implemented and tested. M2 has also been run against the real Cassandra repository: 144 works, every citation verified. A separate crate of [cross-milestone tests](docs/joint-tests.md) checks M0, M1 and M2 together (revision ids identical across layers, M0's validator against real pipeline output, random Git operations against a model). Build and run notes, task status, and known limits are in [Implementation status](docs/implementation.md), the [M1 developer guide](docs/m1-developer-guide.md), the [M2 developer guide](docs/m2-developer-guide.md) and the [M1 storage design](docs/m1-storage.md). Open design decisions are recorded under [docs/decisions](docs/decisions/0001-fts-ranking-and-scope-isolation.md).
 
 ```bash
 cargo test --workspace --locked

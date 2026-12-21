@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/cvm-core", "crates/cvm-mcp", "crates/cvm-store"]
+members = ["crates/cvm-core", "crates/cvm-mcp", "crates/cvm-store", "crates/cvm-sync", "crates/cvm-e2e"]
 
 [workspace.package]
 version = "0.0.1"
