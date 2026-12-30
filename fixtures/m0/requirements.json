@@ -1,0 +1,101 @@
+[
+  {
+    "id": "R1",
+    "title": "Dahili karar ve sonuç bulma",
+    "milestones": [
+      "M3"
+    ],
+    "check": {
+      "kind": "fixture",
+      "ref": "fixtures/m0/corpus.json#hypothesis-027,stage-62,adr-0019",
+      "status": "present"
+    }
+  },
+  {
+    "id": "R2",
+    "title": "Yeni ve revize kamu işlerini keşfetme",
+    "milestones": [
+      "M4",
+      "M6"
+    ],
+    "check": {
+      "kind": "fixture",
+      "ref": "fixtures/m0/corpus.json#2699.00001(v1,v2)",
+      "status": "present"
+    }
+  },
+  {
+    "id": "R3",
+    "title": "Yaş ve kaynak boşluğu görünürlüğü",
+    "milestones": [
+      "M2",
+      "M3"
+    ],
+    "check": {
+      "kind": "fixture",
+      "ref": "fixtures/m0/corpus.json#sources[].freshness",
+      "status": "present"
+    }
+  },
+  {
+    "id": "R4",
+    "title": "Kanıt, yorum ve kararın ayrımı",
+    "milestones": [
+      "M5"
+    ],
+    "check": {
+      "kind": "fixture",
+      "ref": "fixtures/m5/claims.json",
+      "status": "planned"
+    }
+  },
+  {
+    "id": "R5",
+    "title": "Bağlamda ödünleşim açıklama",
+    "milestones": [
+      "M6"
+    ],
+    "check": {
+      "kind": "fixture",
+      "ref": "fixtures/m6/compare_zero_shot_vs_trained.json",
+      "status": "planned"
+    }
+  },
+  {
+    "id": "R6",
+    "title": "Geçmişi yeniden yazmadan haftalık değişiklikler",
+    "milestones": [
+      "M6"
+    ],
+    "check": {
+      "kind": "fixture",
+      "ref": "fixtures/m6/weekly_digest.json",
+      "status": "planned"
+    }
+  },
+  {
+    "id": "R7",
+    "title": "Kimlik doğrulamalı salt okunur MCP",
+    "milestones": [
+      "M7",
+      "M8"
+    ],
+    "check": {
+      "kind": "operational",
+      "ref": "denied-access and invalid-Origin tests against real clients",
+      "status": "planned"
+    }
+  },
+  {
+    "id": "R8",
+    "title": "Kurtarma ve denetim",
+    "milestones": [
+      "M8"
+    ],
+    "check": {
+      "kind": "operational",
+      "ref": "restore-from-backup drill",
+      "status": "planned"
+    }
+  }
+]

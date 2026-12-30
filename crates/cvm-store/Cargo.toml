@@ -1,0 +1,25 @@
+[package]
+name = "cvm-store"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "M1: SQLite storage, immutable revisions, publications and the FTS5 projection"
+
+[[bin]]
+name = "cvm-store"
+path = "src/bin/cvm-store.rs"
+
+[dependencies]
+cvm-core = { path = "../cvm-core" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror = "2"
+anyhow = "1"
+# 0.40.2 test edilen sürümdür. 0.41+ Rust 1.89 ister (araç zinciri artık 1.89); yükseltmek ayrı, bilinçli bir commit.
+# `bundled`: sistem SQLite'ına bağlı kalmadan, FTS5 açık, her ortamda aynı sürüm.
+rusqlite = { version = "=0.40.2", features = ["bundled"] }
+
+[dev-dependencies]
+tempfile = "3"

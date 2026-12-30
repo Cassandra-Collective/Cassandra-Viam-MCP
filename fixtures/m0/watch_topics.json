@@ -1,0 +1,37 @@
+[
+  {
+    "id": "context-compaction",
+    "title": "Context compaction (placeholder topic)",
+    "placeholder": true,
+    "questions": [
+      {
+        "id": "cc-1",
+        "kind": "single",
+        "text": "What is hypothesis 027 about context compaction?",
+        "expected_answer": "Compacting long context before retrieval is hypothesised to improve recall at equal latency.",
+        "expected_work_ids": [
+          "work:cassandra-synthetic/hypothesis-027"
+        ]
+      },
+      {
+        "id": "cc-2",
+        "kind": "single",
+        "text": "What was the outcome recorded in ADR 0019?",
+        "expected_answer": "Context compaction was adopted behind a feature flag, with the caveat that no independent reproduction exists.",
+        "expected_work_ids": [
+          "work:cassandra-synthetic/adr-0019"
+        ]
+      },
+      {
+        "id": "cc-3",
+        "kind": "internal_external",
+        "text": "Does the compaction preprint support the internal Stage 62 result?",
+        "expected_answer": "The preprint (v2) reports gains on two benchmarks; it is a discovered, unreviewed source, so it is candidate evidence only and does not independently reproduce Stage 62.",
+        "expected_work_ids": [
+          "work:cassandra-synthetic/stage-62",
+          "work:arxiv-synthetic/2699.00001"
+        ]
+      }
+    ]
+  }
+]

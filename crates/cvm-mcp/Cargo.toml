@@ -1,0 +1,22 @@
+[package]
+name = "cvm-mcp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+cvm-core = { path = "../cvm-core" }
+serde.workspace = true
+serde_json.workspace = true
+
+# M0: SDK sürümü TAM olarak sabitlenir (`=`). Yükseltme bilinçli bir commit + fixture CI koşumu ister.
+# rmcp 3.8.0 ile 3.11.0 arasında macro API değişti; rmcp-macros da ayrıca tam sabitlenir
+# (aksi halde cargo rmcp-macros için en yeni 3.x sürümünü seçer ve derleme kırılır).
+rmcp = { version = "=3.11.0", features = ["server", "macros", "transport-io"] }
+rmcp-macros = "=3.11.0"
+
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-std"] }
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }

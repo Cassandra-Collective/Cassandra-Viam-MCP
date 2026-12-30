@@ -1,0 +1,193 @@
+{
+  "fixture_version": "m0-1",
+  "published_watermark": "2026-11-08T06:00:00Z",
+  "sources": [
+    {
+      "id": "src:cassandra-synthetic",
+      "display_name": "Cassandra (synthetic internal repo)",
+      "license": "internal-only",
+      "attribution": "Cassandra Collective (synthetic fixture)",
+      "freshness": "fresh",
+      "last_successful_refresh": "2026-11-08T06:00:00Z",
+      "visibility": {
+        "scope": "shared"
+      }
+    },
+    {
+      "id": "src:arxiv-synthetic",
+      "display_name": "arXiv (synthetic metadata)",
+      "license": "CC-BY-4.0",
+      "attribution": "Synthetic Author et al. (fixture)",
+      "freshness": "fresh",
+      "last_successful_refresh": "2026-11-08T05:30:00Z",
+      "visibility": {
+        "scope": "shared"
+      }
+    },
+    {
+      "id": "src:proj-alpha-private",
+      "display_name": "proj-alpha private notes (synthetic)",
+      "license": "proprietary",
+      "attribution": "proj-alpha team (synthetic fixture)",
+      "freshness": "fresh",
+      "last_successful_refresh": "2026-11-08T06:00:00Z",
+      "visibility": {
+        "scope": "project",
+        "project": "proj-alpha"
+      }
+    }
+  ],
+  "items": [
+    {
+      "work_id": "work:cassandra-synthetic/hypothesis-027",
+      "revision_id": "rev:cassandra-synthetic/hypothesis-027@941fb416ded1aef0",
+      "source_id": "src:cassandra-synthetic",
+      "kind": "hypothesis",
+      "title": "Hypothesis 027: compaction of long context improves recall",
+      "content": "# Hypothesis 027: context compaction\nClaim: compacting long context before retrieval improves answer recall without raising latency.\nStatus: tested in Stage 62.\nLinked stage: Stage 62 (context compaction evaluation).\nLinked decision: ADR 0019.\n",
+      "current": true,
+      "review_state": "reviewed",
+      "visibility": {
+        "scope": "shared"
+      },
+      "locator": {
+        "type": "git",
+        "repo": "cassandra-collective/cassandra-synthetic",
+        "git_ref": "main",
+        "commit": "0123456789abcdef0123456789abcdef01234567",
+        "path": "research/hypotheses/027-context-compaction.md"
+      },
+      "dates": {
+        "source_updated_at": "2026-10-30T09:00:00Z",
+        "discovered_at": "2026-11-01T06:00:00Z",
+        "admitted_at": "2026-11-01T06:05:00Z",
+        "reviewed_at": "2026-11-02T10:00:00Z"
+      }
+    },
+    {
+      "work_id": "work:cassandra-synthetic/stage-62",
+      "revision_id": "rev:cassandra-synthetic/stage-62@ea3b3545bc538db9",
+      "source_id": "src:cassandra-synthetic",
+      "kind": "stage",
+      "title": "Stage 62: context compaction evaluation",
+      "content": "# Stage 62: context compaction evaluation\nTests Hypothesis 027 on the internal long-context benchmark.\nResult: recall improved at equal latency in the internal run.\nLimitations: single dataset, one seed, no independent reproduction.\nOutcome recorded in ADR 0019.\n",
+      "current": true,
+      "review_state": "reviewed",
+      "visibility": {
+        "scope": "shared"
+      },
+      "locator": {
+        "type": "git",
+        "repo": "cassandra-collective/cassandra-synthetic",
+        "git_ref": "main",
+        "commit": "0123456789abcdef0123456789abcdef01234567",
+        "path": "research/stages/062-context-compaction-eval.md"
+      },
+      "dates": {
+        "source_updated_at": "2026-10-30T09:00:00Z",
+        "discovered_at": "2026-11-01T06:00:00Z",
+        "admitted_at": "2026-11-01T06:05:00Z",
+        "reviewed_at": "2026-11-02T10:00:00Z"
+      }
+    },
+    {
+      "work_id": "work:cassandra-synthetic/adr-0019",
+      "revision_id": "rev:cassandra-synthetic/adr-0019@729d1756f75e6049",
+      "source_id": "src:cassandra-synthetic",
+      "kind": "adr",
+      "title": "ADR 0019: adopt context compaction",
+      "content": "# ADR 0019: adopt context compaction\nDecision: adopt context compaction for the retrieval pipeline, behind a feature flag.\nRationale: Stage 62 showed a recall gain at equal latency in an internal run.\nCaveat: no independent reproduction yet; revisit when external evidence arrives.\n",
+      "current": true,
+      "review_state": "reviewed",
+      "visibility": {
+        "scope": "shared"
+      },
+      "locator": {
+        "type": "git",
+        "repo": "cassandra-collective/cassandra-synthetic",
+        "git_ref": "main",
+        "commit": "0123456789abcdef0123456789abcdef01234567",
+        "path": "docs/adr/0019-adopt-context-compaction.md"
+      },
+      "dates": {
+        "source_updated_at": "2026-10-30T09:00:00Z",
+        "discovered_at": "2026-11-01T06:00:00Z",
+        "admitted_at": "2026-11-01T06:05:00Z",
+        "reviewed_at": "2026-11-02T10:00:00Z"
+      }
+    },
+    {
+      "work_id": "work:arxiv-synthetic/2699.00001",
+      "revision_id": "rev:arxiv-synthetic/2699.00001@efe5b0479d3a1c86",
+      "source_id": "src:arxiv-synthetic",
+      "kind": "preprint",
+      "title": "Context compaction for long-context retrieval (synthetic preprint)",
+      "content": "Abstract: We propose compaction of long context and report gains on a synthetic benchmark. Zero-shot only.\n",
+      "current": false,
+      "review_state": "discovered",
+      "visibility": {
+        "scope": "shared"
+      },
+      "locator": {
+        "type": "external",
+        "external_id": "arXiv:2699.00001",
+        "version": "v1",
+        "url": "https://example.org/arxiv-synthetic/2699.00001v1"
+      },
+      "dates": {
+        "published_at": "2026-10-20T00:00:00Z",
+        "discovered_at": "2026-11-03T06:00:00Z",
+        "admitted_at": "2026-11-03T06:10:00Z"
+      }
+    },
+    {
+      "work_id": "work:arxiv-synthetic/2699.00001",
+      "revision_id": "rev:arxiv-synthetic/2699.00001@70377006cba92f8b",
+      "source_id": "src:arxiv-synthetic",
+      "kind": "preprint",
+      "title": "Context compaction for long-context retrieval (synthetic preprint)",
+      "content": "Abstract: We propose compaction of long context and report gains on two benchmarks, with a trained variant.\nErratum: corrected the metric direction in Table 2.\n",
+      "current": true,
+      "review_state": "discovered",
+      "visibility": {
+        "scope": "shared"
+      },
+      "locator": {
+        "type": "external",
+        "external_id": "arXiv:2699.00001",
+        "version": "v2",
+        "url": "https://example.org/arxiv-synthetic/2699.00001v2"
+      },
+      "dates": {
+        "published_at": "2026-10-28T00:00:00Z",
+        "discovered_at": "2026-11-03T06:00:00Z",
+        "admitted_at": "2026-11-03T06:10:00Z"
+      }
+    },
+    {
+      "work_id": "work:proj-alpha-private/note-001",
+      "revision_id": "rev:proj-alpha-private/note-001@1ab076bdbbc07e5a",
+      "source_id": "src:proj-alpha-private",
+      "kind": "note",
+      "title": "Private evaluation note 001",
+      "content": "# Private evaluation note 001\nproj-alpha measured context compaction on the customer dataset; results are confidential.\n",
+      "current": true,
+      "review_state": "discovered",
+      "visibility": {
+        "scope": "project",
+        "project": "proj-alpha"
+      },
+      "locator": {
+        "type": "git",
+        "repo": "proj-alpha/private",
+        "git_ref": "main",
+        "commit": "0123456789abcdef0123456789abcdef01234567",
+        "path": "notes/001-private-eval.md"
+      },
+      "dates": {
+        "discovered_at": "2026-11-05T06:00:00Z",
+        "admitted_at": "2026-11-05T06:02:00Z"
+      }
+    }
+  ]
+}

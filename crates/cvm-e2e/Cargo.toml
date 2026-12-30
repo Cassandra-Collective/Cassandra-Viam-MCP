@@ -1,0 +1,15 @@
+[package]
+name = "cvm-e2e"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Cross-milestone end-to-end tests (M0 contracts x M1 store x M2 sync). Contains no production code."
+
+[dev-dependencies]
+cvm-core = { path = "../cvm-core" }
+cvm-store = { path = "../cvm-store" }
+cvm-sync = { path = "../cvm-sync" }
+serde_json.workspace = true
+tempfile = "3"
+rusqlite = "=0.40.2"

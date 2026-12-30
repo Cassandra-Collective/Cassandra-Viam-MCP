@@ -1,0 +1,93 @@
+# cvm-sync örnek yapılandırması: Cassandra-Collective/CASSANDRA (herkese açık depo).
+# Kullanım:  cvm-sync run-once config/cassandra.example.toml viam.db
+#
+# Yol envanteri, onboarding commit'i e171e055 üzerinde yapılmıştır. Sahibinin vermesi gereken kararlar
+# `# OWNER:` ile işaretlidir.
+
+[source]
+id = "src:cassandra"
+display_name = "Cassandra (Collective repo)"
+license = "internal-only"          # OWNER: lisans/atıf politikasını doğrulayın
+attribution = "Cassandra Collective"
+scope = "shared"                   # özel proje kanıtı için: scope = "project" + project = "<ad>"
+
+[git]
+repo = "Cassandra-Collective/CASSANDRA"
+remote = "https://github.com/Cassandra-Collective/CASSANDRA.git"
+# Özel depo ya da token gerekiyorsa adresi dosyaya YAZMAYIN:
+#   remote_env = "CVM_CASSANDRA_REMOTE"      # örn. https://x-access-token:TOKEN@github.com/...
+git_ref = "main"
+mirror_dir = "var/mirrors/cassandra.git"
+max_files = 2000
+command_timeout_secs = 180
+
+[schedule]
+poll_secs = 1800          # spec: Git için 30 dakikalık yedek yoklama
+jitter_percent = 10
+backoff_base_secs = 60
+backoff_cap_secs = 3600
+lease_ttl_secs = 900
+
+# ---- yol politikası (izin listesi) ---------------------------------------------------------------
+[policy]
+max_bytes = 1_000_000     # RESULTS.md ~390 KB; M0 fixture sınırı (256 KB) gerçek depo için yetmez
+
+[[policy.rules]]
+prefix = "AGENT.md"
+extensions = ["md"]
+attribution = "Cassandra Collective"
+license = "internal-only"
+
+[[policy.rules]]
+prefix = "docs/hypotheses/"
+extensions = ["md"]
+attribution = "Cassandra Collective"
+license = "internal-only"
+
+[[policy.rules]]
+prefix = "docs/decisions/"
+extensions = ["md"]
+attribution = "Cassandra Collective"
+license = "internal-only"
+
+[[policy.rules]]
+prefix = "experiments/tiny_language_lab/RESULTS.md"
+extensions = ["md"]
+attribution = "Cassandra Collective"
+license = "internal-only"
+
+# ---- dosya -> work eşlemesi -----------------------------------------------------------------------
+[[mapping]]
+type = "single_file"
+path = "AGENT.md"
+work_slug = "agent-guide"
+work_kind = "note"
+
+[[mapping]]
+type = "numbered_files"
+dir = "docs/hypotheses/"
+digits = 3
+work_prefix = "hypothesis"
+work_kind = "hypothesis"
+exclude_suffixes = [".codex-draft.md"]
+
+[[mapping]]
+type = "numbered_files"
+dir = "docs/decisions/"
+digits = 4
+work_prefix = "adr"
+work_kind = "adr"
+exclude_suffixes = [".codex-draft.md"]   # OWNER: taslak (.codex-draft) dosyaları dizine girmeli mi?
+
+[[mapping]]
+type = "heading_sections"
+path = "experiments/tiny_language_lab/RESULTS.md"
+heading_prefix = "## Stage "
+work_prefix = "stage"
+work_kind = "stage"
+
+# OWNER: ADR 0010 iki ayrı dosyaya sahip. Varsayılan: yola göre ilk dosya `adr-0010`, ikincisi `adr-0010-2`
+# (uyarıyla). Kalıcı kimlik için sabitleyin:
+# [[overrides]]
+# path = "docs/decisions/0010-<ikinci-dosyanın-adı>.md"
+# work_slug = "adr-0010-phase-2"

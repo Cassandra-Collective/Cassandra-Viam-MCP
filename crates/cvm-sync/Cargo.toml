@@ -1,0 +1,24 @@
+[package]
+name = "cvm-sync"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "M2: internal Git source sync (hardened mirror, path policy, mapping, lease, scheduler, publisher driver, webhook gate)"
+
+[[bin]]
+name = "cvm-sync"
+path = "src/bin/cvm-sync.rs"
+
+[dependencies]
+cvm-core = { path = "../cvm-core" }
+cvm-store = { path = "../cvm-store" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror = "2"
+anyhow = "1"
+toml = "1"
+
+[dev-dependencies]
+tempfile = "3"

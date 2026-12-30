@@ -1,0 +1,29 @@
+{
+  "max_bytes": 262144,
+  "rules": [
+    {
+      "prefix": "research/hypotheses/",
+      "extensions": [
+        "md"
+      ],
+      "attribution": "Cassandra Collective (synthetic fixture)",
+      "license": "internal-only"
+    },
+    {
+      "prefix": "research/stages/",
+      "extensions": [
+        "md"
+      ],
+      "attribution": "Cassandra Collective (synthetic fixture)",
+      "license": "internal-only"
+    },
+    {
+      "prefix": "docs/adr/",
+      "extensions": [
+        "md"
+      ],
+      "attribution": "Cassandra Collective (synthetic fixture)",
+      "license": "internal-only"
+    }
+  ]
+}
