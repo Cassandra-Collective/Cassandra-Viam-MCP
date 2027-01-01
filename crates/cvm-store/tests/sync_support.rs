@@ -363,7 +363,7 @@ fn sync_stats_count_trailing_failures_and_remember_the_last_good_cursor() {
     );
 
     // Reader aynı sayıları verir
-    let rd = Reader::open(&w.raw().path().map(std::path::PathBuf::from).unwrap()).unwrap();
+    let rd = Reader::open(w.raw().path().map(std::path::PathBuf::from).unwrap()).unwrap();
     assert_eq!(rd.sync_stats(&src).unwrap(), s);
 }
 

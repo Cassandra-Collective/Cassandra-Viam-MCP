@@ -21,15 +21,16 @@ pub(crate) fn sync_stats(conn: &Connection, source: &SourceId) -> Result<SyncSta
         [source.as_str()],
         |r| r.get(0),
     )?;
-    let last_succeeded_cursor: Option<String> = conn
+    let (last_succeeded_cursor, last_succeeded_config): (Option<String>, Option<String>) = conn
         .query_row(
-            "SELECT staging_cursor FROM sync_run WHERE source_id = ?1 AND outcome = 'succeeded'
+            "SELECT staging_cursor, config_digest FROM sync_run
+             WHERE source_id = ?1 AND outcome = 'succeeded'
              ORDER BY sync_run_id DESC LIMIT 1",
             [source.as_str()],
-            |r| r.get(0),
+            |r| Ok((r.get(0)?, r.get(1)?)),
         )
         .optional()?
-        .flatten();
+        .unwrap_or_default();
 
     // En sondan geriye: `failed` say; `partial` seriyi bozmaz ama saymaz; `succeeded` keser.
     let mut stmt = conn.prepare(
@@ -50,6 +51,7 @@ pub(crate) fn sync_stats(conn: &Connection, source: &SourceId) -> Result<SyncSta
         consecutive_failures,
         runs: runs.max(0) as u64,
         last_succeeded_cursor,
+        last_succeeded_config,
     })
 }
 
@@ -77,6 +79,23 @@ pub(crate) fn current_members_of_source(
         ));
     }
     Ok(out)
+}
+
+/// Güncel yayındaki bir üyenin, yayından SONRA gözlenmiş (dolayısıyla okuyucuların göremediği) konumu var mı?
+/// Konumlar yayından önce ayrı işlemde yazılır; yayın başarısız olursa burada askıda kalırlar.
+pub(crate) fn has_unpublished_locations(conn: &Connection, source: &SourceId) -> Result<bool> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (
+             SELECT 1
+             FROM current_publication c
+             JOIN publication p ON p.publication_id = c.publication_id
+             JOIN publication_member m ON m.publication_id = c.publication_id
+             JOIN work w ON w.work_id = m.work_id
+             JOIN revision_location l ON l.revision_id = m.revision_id
+             WHERE c.singleton = 1 AND w.source_id = ?1 AND l.observed_at > p.created_at)",
+        params![source.as_str()],
+        |r| r.get(0),
+    )?)
 }
 
 pub(crate) fn latest_locator(conn: &Connection, revision: &RevisionId) -> Result<Option<Locator>> {

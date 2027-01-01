@@ -1060,3 +1060,98 @@ fn scheduling_and_signed_webhooks_drive_runs_without_bypassing_the_lease() {
     // Sahte imza hiçbir şey kuyruğa almaz.
     assert!(gate.handle("push", Some("sha256=00"), body).is_err());
 }
+
+// ---- M3 öncesi incelemede bulunan hataların regresyon testleri ----------------------------------------
+
+#[test]
+fn a_rename_observed_by_a_run_that_failed_to_publish_is_published_by_the_next_run() {
+    let mut env = seeded();
+    env.engine().run_once(&mut env.writer).unwrap();
+
+    env.remote.mv(
+        "docs/hypotheses/027-context-utilization.md",
+        "docs/hypotheses/027-renamed.md",
+    );
+    env.remote.commit("rename");
+    env.advance(3600);
+    // Konum hazırlama sırasında kaydedilir, ama yayın kira kaybı yüzünden olmaz.
+    let clock = env.clock.clone();
+    let rep = env
+        .engine()
+        .with_before_publish_hook(move || clock.advance(901))
+        .run_once(&mut env.writer)
+        .unwrap();
+    assert!(matches!(rep.status, RunStatus::Failed(_)), "{rep:?}");
+
+    env.advance(3600);
+    let rep = env.engine().run_once(&mut env.writer).unwrap();
+    assert_eq!(rep.status, RunStatus::Published, "{rep:?}");
+    assert_eq!(
+        env.hits("coherence utilization")[0].1,
+        "docs/hypotheses/027-renamed.md",
+        "the old path must leave current results (R1)"
+    );
+
+    env.advance(3600);
+    let rep = env.engine().run_once(&mut env.writer).unwrap();
+    assert_eq!(rep.status, RunStatus::NoChange, "and only once");
+}
+
+#[test]
+fn two_sources_syncing_at_the_same_time_both_publish() {
+    let mut env = seeded();
+    let other_remote = Remote::new();
+    other_remote.write("AGENT.md", "# Other guide\n\nSecond source.\n");
+    other_remote.commit("seed");
+    let mut other_cfg = env.config(100, 100_000, "shared");
+    other_cfg.source.id = "src:other".into();
+    other_cfg.git.remote = toml_path(other_remote.path());
+    other_cfg.git.mirror_dir = env.dir.path().join("other.git");
+    let other = env.engine_with(other_cfg, "worker-2");
+
+    // İlk kaynak çalışırken ikincisi 5 sn sonra başlar ve ÖNCE yayımlar.
+    let (db_path, clock) = (env.db_path.clone(), env.clock.clone());
+    let rep = env
+        .engine()
+        .with_before_publish_hook(move || {
+            clock.advance(5);
+            let mut w = Writer::open(&db_path).unwrap();
+            let rep = other.run_once(&mut w).unwrap();
+            assert_eq!(rep.status, RunStatus::Published, "{rep:?}");
+        })
+        .run_once(&mut env.writer)
+        .unwrap();
+    assert_eq!(rep.status, RunStatus::Published, "{rep:?}");
+
+    let r = env.reader();
+    let p = r.current_publication().unwrap().unwrap();
+    let works = r.members(p.id, &Scope::SharedOnly).unwrap();
+    for w in [
+        "work:cassandra/hypothesis-027",
+        "work:cassandra/agent-guide",
+        "work:other/agent-guide",
+    ] {
+        assert!(works.iter().any(|(id, _)| id.as_str() == w), "{w} missing");
+    }
+}
+
+#[test]
+fn a_mapping_change_applies_without_waiting_for_a_new_commit() {
+    let mut env = seeded();
+    env.engine().run_once(&mut env.writer).unwrap();
+
+    // Sahibi ADR'leri artık istemiyor; depo değişmedi.
+    let mut cfg = env.config(100, 100_000, "shared");
+    cfg.mapping.retain(
+        |m| !matches!(m, cvm_sync::config::MappingRule::NumberedFiles { work_prefix, .. } if work_prefix == "adr"),
+    );
+    env.advance(3600);
+    let engine = env.engine_with(cfg, "worker-1");
+    let rep = engine.run_once(&mut env.writer).unwrap();
+    assert_eq!(rep.status, RunStatus::Published, "{rep:?}");
+    assert_eq!(rep.works_retired, 1);
+
+    env.advance(3600);
+    let rep = engine.run_once(&mut env.writer).unwrap();
+    assert_eq!(rep.status, RunStatus::NoChange, "same commit, same config");
+}

@@ -84,7 +84,9 @@ impl GitMirror {
             .env("GIT_OPTIONAL_LOCKS", "0")
             .env("LC_ALL", "C");
         // Kimlik doğrulama yalnızca açıkça verilen ortam değişkenleriyle (ör. SSH ajanı) geçer.
-        for var in ["SSH_AUTH_SOCK", "GIT_SSH_COMMAND", "HOME"] {
+        // `SystemRoot` gizli bilgi değildir: o olmadan Windows'ta ağ kütüphanesi (Winsock) açılmaz ve HTTPS getirme
+        // "getaddrinfo() thread failed to start" ile başarısız olur.
+        for var in ["SSH_AUTH_SOCK", "GIT_SSH_COMMAND", "HOME", "SystemRoot"] {
             if let Some(v) = std::env::var_os(var) {
                 c.env(var, v);
             }
@@ -378,5 +380,18 @@ mod tests {
         assert!(is_oid(&"a".repeat(40)));
         assert!(!is_oid(&"A".repeat(40)));
         assert!(!is_oid("abc"));
+    }
+}
+
+#[cfg(all(test, windows))]
+mod windows_tests {
+    use super::*;
+
+    #[test]
+    fn git_keeps_the_one_variable_windows_networking_needs() {
+        let cmd = GitMirror::new("m", "r", 1).base_command();
+        assert!(cmd
+            .get_envs()
+            .any(|(k, v)| k.eq_ignore_ascii_case("SystemRoot") && v.is_some()));
     }
 }

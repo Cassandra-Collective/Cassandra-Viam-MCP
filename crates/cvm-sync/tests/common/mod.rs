@@ -163,6 +163,11 @@ pub fn commit_of(l: &Locator) -> String {
     }
 }
 
+/// TOML dizgesine güvenle gömülebilen yol. Windows'taki `\` TOML'da kaçış karakteridir; Git `/` ile de çalışır.
+pub fn toml_path(p: &Path) -> String {
+    p.display().to_string().replace('\\', "/")
+}
+
 /// Cassandra'ya benzeyen izinli düzen.
 pub fn config_toml(
     remote: &Path,
@@ -252,8 +257,8 @@ heading_prefix = "## Stage "
 work_prefix = "stage"
 work_kind = "stage"
 "###,
-        remote = remote.display(),
-        mirror = mirror.display(),
+        remote = toml_path(remote),
+        mirror = toml_path(mirror),
     )
 }
 

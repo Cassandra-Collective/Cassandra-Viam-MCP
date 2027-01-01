@@ -32,9 +32,14 @@ pub const MIGRATIONS: &[Migration] = &[
         name: "sync_support",
         sql: include_str!("../migrations/0003_sync_support.sql"),
     },
+    Migration {
+        version: 4,
+        name: "publication_coverage",
+        sql: include_str!("../migrations/0004_publication_coverage.sql"),
+    },
 ];
 
-pub const LATEST_VERSION: i64 = 3;
+pub const LATEST_VERSION: i64 = 4;
 
 /// CRLF → LF normalize edilir: Windows'ta `autocrlf` ile çıkarılan dosya aynı sağlama toplamını verir.
 pub fn checksum(sql: &str) -> String {

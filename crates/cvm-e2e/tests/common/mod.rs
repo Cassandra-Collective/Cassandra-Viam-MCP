@@ -119,8 +119,8 @@ work_kind = "adr"
 path = "research/stages/062-context-compaction-eval.md"
 work_slug = "stage-62"
 "###,
-        remote = remote.display(),
-        mirror = mirror.display(),
+        remote = toml_path(remote),
+        mirror = toml_path(mirror),
     ))
     .unwrap()
 }
@@ -159,8 +159,8 @@ digits = 3
 work_prefix = "note"
 work_kind = "note"
 "###,
-        remote = remote.display(),
-        mirror = mirror.display(),
+        remote = toml_path(remote),
+        mirror = toml_path(mirror),
     ))
     .unwrap()
 }

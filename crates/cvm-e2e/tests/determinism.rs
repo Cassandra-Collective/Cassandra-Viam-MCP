@@ -5,7 +5,8 @@ use common::*;
 use cvm_sync::RunStatus;
 
 fn run_history(env: &mut Env) {
-    let steps: Vec<Box<dyn Fn(&Remote)>> = vec![
+    type Step = Box<dyn Fn(&Remote)>;
+    let steps: Vec<Step> = vec![
         Box::new(|r| {
             seed_cassandra_like(r);
         }),
