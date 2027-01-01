@@ -1,5 +1,8 @@
 # Cross-Milestone (Joint) Tests: M0 x M1 x M2
 
+> This describes the 16 joint tests written with M2. M3 added `m3_service.rs` (26 tests) and `m3_live.rs` to the same
+> crate; see [`m3-developer-guide.md`](m3-developer-guide.md).
+
 Per-crate tests prove that each layer works alone. They cannot see the **contracts between layers**: a value one layer
 writes and another reads, an identity two layers must derive identically, a guarantee one layer makes that another
 depends on. The joint tests exercise M0 (contracts, fixtures), M1 (store), and M2 (Git sync) **together**.
@@ -7,7 +10,7 @@ depends on. The joint tests exercise M0 (contracts, fixtures), M1 (store), and M
 | | |
 | --- | --- |
 | **Crate** | `crates/cvm-e2e` (tests only; no production code) |
-| **Size** | 16 tests in 4 files; the whole workspace has 164 passing tests and 2 deliberate `#[ignore]`s |
+| **Size** | 16 tests in 4 files |
 | **Run** | `cargo test -p cvm-e2e` (about 25 s; the model-based file dominates) |
 | **Needs** | `git` on `PATH`; no network |
 | **Related** | [`m2-developer-guide.md`](m2-developer-guide.md), [`m1-developer-guide.md`](m1-developer-guide.md) |

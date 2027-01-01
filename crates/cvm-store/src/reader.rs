@@ -13,17 +13,17 @@ use crate::model::*;
 use crate::{db, enum_from, fts, validate_utc, Result, StoreError};
 
 pub struct Reader {
-    conn: Connection,
+    pub(crate) conn: Connection,
 }
 
 /// Kapsam koşulu; `?{n}` parametresi proje adıdır (SharedOnly için NULL → proje kaynakları görünmez).
 const VISIBLE: &str = "(s.visibility_scope = 'shared' OR (s.visibility_scope = 'project' AND s.visibility_project = ?{n}))";
 
-fn visible(n: usize) -> String {
+pub(crate) fn visible(n: usize) -> String {
     VISIBLE.replace("{n}", &n.to_string())
 }
 
-fn project_param(scope: &Scope) -> Option<&str> {
+pub(crate) fn project_param(scope: &Scope) -> Option<&str> {
     match scope {
         Scope::SharedOnly => None,
         Scope::Project(p) => Some(p.as_str()),
@@ -44,23 +44,38 @@ fn locator_expr(cutoff_sql: Option<&str>) -> String {
 
 /// `r`, `w`, `s` takma adlarıyla birlikte kullanılır.
 fn revision_columns(cutoff_sql: Option<&str>) -> String {
+    revision_columns_at(cutoff_sql, None)
+}
+
+/// `review_cutoff_sql`: NULL olmayan bir değere açılırsa yalnızca o ana kadarki review olayları sayılır
+/// (`as_of` okuması, o gün henüz yapılmamış bir incelemeyi göstermez).
+pub(crate) fn revision_columns_at(
+    cutoff_sql: Option<&str>,
+    review_cutoff_sql: Option<&str>,
+) -> String {
+    let review = review_cutoff_sql
+        .map(|c| format!(" AND e.occurred_at <= COALESCE({c}, e.occurred_at)"))
+        .unwrap_or_default();
     format!(
         "r.revision_id, r.work_id, w.source_id, w.kind, r.title, r.body, {},
     r.version_label, r.content_sha256, r.published_at, r.source_updated_at, r.discovered_at, r.admitted_at,
-    (SELECT e.state FROM review_event e WHERE e.revision_id = r.revision_id
+    (SELECT e.state FROM review_event e WHERE e.revision_id = r.revision_id{review}
         ORDER BY e.occurred_at DESC, e.review_event_id DESC LIMIT 1),
-    (SELECT e.occurred_at FROM review_event e WHERE e.revision_id = r.revision_id AND e.state = 'reviewed'
+    (SELECT e.occurred_at FROM review_event e WHERE e.revision_id = r.revision_id AND e.state = 'reviewed'{review}
         ORDER BY e.occurred_at DESC, e.review_event_id DESC LIMIT 1)",
         locator_expr(cutoff_sql)
     )
 }
 
-fn conv<E: std::error::Error + Send + Sync + 'static>(i: usize, e: E) -> rusqlite::Error {
+pub(crate) fn conv<E: std::error::Error + Send + Sync + 'static>(
+    i: usize,
+    e: E,
+) -> rusqlite::Error {
     rusqlite::Error::FromSqlConversionFailure(i, rusqlite::types::Type::Text, Box::new(e))
 }
 
 #[derive(Debug)]
-struct Bad(String);
+pub(crate) struct Bad(pub(crate) String);
 impl std::fmt::Display for Bad {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.0)
@@ -68,7 +83,7 @@ impl std::fmt::Display for Bad {
 }
 impl std::error::Error for Bad {}
 
-fn map_revision(r: &Row<'_>) -> rusqlite::Result<StoredRevision> {
+pub(crate) fn map_revision(r: &Row<'_>) -> rusqlite::Result<StoredRevision> {
     let id: String = r.get(0)?;
     let work: String = r.get(1)?;
     let source: String = r.get(2)?;

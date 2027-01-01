@@ -155,6 +155,7 @@ dependencies = [
 name = "cvm-core"
 version = "0.0.1"
 dependencies = [
+ "schemars",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -166,6 +167,7 @@ name = "cvm-e2e"
 version = "0.0.1"
 dependencies = [
  "cvm-core",
+ "cvm-query",
  "cvm-store",
  "cvm-sync",
  "rusqlite",
@@ -179,13 +181,30 @@ version = "0.0.1"
 dependencies = [
  "anyhow",
  "cvm-core",
+ "cvm-query",
+ "cvm-store",
+ "cvm-sync",
  "rmcp",
  "rmcp-macros",
  "serde",
  "serde_json",
+ "tempfile",
  "tokio",
  "tracing",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "cvm-query"
+version = "0.0.1"
+dependencies = [
+ "cvm-core",
+ "cvm-store",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror",
 ]
 
 [[package]]

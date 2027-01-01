@@ -1,18 +1,18 @@
-# Uygulama durumu — M0 + M1 + M2
+# Uygulama durumu — M0 + M1 + M2 + M3
 
-Milestone Planı'nın **M0 (Uyumluluk ve sözleşmeler)**, **M1 (Depolama ve sürüm modeli)** ve **M2 (İç Git senkronizasyonu ve yayımlama)** kısımları.
+Milestone Planı'nın **M0 (Uyumluluk ve sözleşmeler)**, **M1 (Depolama ve sürüm modeli)**, **M2 (İç Git senkronizasyonu ve yayımlama)** ve **M3 (İlk MCP dikey dilimi)** kısımları.
 
 * M0 çıkış kriteri: *sabitlenmiş tek bir Rust MCP süreci, bir fixture sorgusunu şemaya uygun atıfla yanıtlıyor.*
 * M1 çıkış kriteri: *fixture verisiyle revision ekleme, yayımlama ve FTS yeniden inşası testleri geçiyor.*
 * M2 çıkış kriteri: *idempotent fetch/yayın, replay, silme ve başarısız yayın testleri geçiyor; önceki snapshot okunabilir kalıyor.*
+* M3 çıkış kriteri: *R1 ve R3 Cassandra fixture'larında geçiyor; pilot mühendis bir hipotezi ve sonucunu sabit bir commit'ten atıflarıyla alabiliyor.*
 
-> **Durum:** `cargo test --workspace --locked` → **164 test geçiyor** (+2 bilinçli `#[ignore]`; 16'sı M0×M1×M2 ortak testi), derleme uyarısız
-> (Rust 1.89.0, Linux; araç zinciri aynı sürüme sabitli). M2, gerçek Cassandra deposuyla da denendi:
-> 144 work, 144/144 atıf doğrulandı.
-> **Doğrulanmayanlar:** `clippy` çalıştırılamadı; gerçek Codex / Claude / Gemini istemcileriyle denenmedi;
-> `cargo fmt --check` farklı bir rustfmt sürümüyle doğrulandı; **hook testi geliştirme ortamında "belirsiz" kaldı**
-> (ortamın `git`'i hook'ları yok sayıyor) ve ilk GitHub Actions koşusunda gerçekten doğrulanacak.
-> Ayrıntılar: [`m1-developer-guide.md`](m1-developer-guide.md), [`m2-developer-guide.md`](m2-developer-guide.md), [`joint-tests.md`](joint-tests.md).
+> **Durum:** `cargo test --workspace --locked` → **214 test geçiyor** (+3 bilinçli `#[ignore]`: iki ağ testi ve M7'ye kadar açık
+> kapsam boşluğu). `cargo fmt --check` ve `cargo clippy` uyarısız (Rust 1.89.0, Windows 11). İki ağ testi gerçek Cassandra
+> deposuyla elle çalıştırıldı: 144 work, 144/144 atıf ve 1028 bağlantının kanıt satırı aynı commit'te çözüldü.
+> **Doğrulanmayanlar:** gerçek Codex / Claude / Gemini istemcileriyle denenmedi; M3 değişiklikleri Linux'ta çalıştırılmadı
+> (Unix'e özgü hook ve symlink testleri Windows'ta derlenmez, CI'da koşar).
+> Ayrıntılar: [`m1-developer-guide.md`](m1-developer-guide.md), [`m2-developer-guide.md`](m2-developer-guide.md), [`m3-developer-guide.md`](m3-developer-guide.md), [`joint-tests.md`](joint-tests.md).
 > **Açık karar kaydı:** [`decisions/0001-fts-ranking-and-scope-isolation.md`](decisions/0001-fts-ranking-and-scope-isolation.md).
 
 ## Yapı
@@ -26,17 +26,23 @@ crates/cvm-core   Alan çekirdeği (SDK'dan bağımsız)
   search.rs       Kapsamlı arama (scope eşleştirmeden ÖNCE uygulanır)
   validate.rs     Zarf sözleşmesi doğrulayıcı (atıfsız sonuç istemciye gitmez)
   catalog.rs      İzleme kataloğu ve R1–R8 eşlemesi için kapı testleri
-crates/cvm-mcp    MCP stdio adaptörü (rmcp'ye bağlı tek yer) + uçtan uca test
+crates/cvm-mcp    MCP stdio adaptörü (rmcp'ye bağlı tek yer): üç araç, şemalar, hata ayrımı + uçtan uca testler
+crates/cvm-query  M3: araçların SDK'dan bağımsız mantığı (arama, kayıt okuma, kaynak durumu)
+  service.rs      Girdi doğrulama, snapshot seçimi, kapsam, cevap
+  cursor.rs       Yayına, sorguya ve kapsama bağlı opak cursor
+  rank.rs         Yayının görünür üyelerinden hesaplanan sıralama
+  links.rs        Metindeki atıflardan kayıtlar arası bağlantılar
 crates/cvm-store  M1: SQLite depo (migration'lar, değişmez revision, yayın, FTS5) + bakım CLI'ı
-  migrations/     0001 çekirdek tablolar · 0002 FTS5 projeksiyonu · 0003 kira, sync isteği, revision konumları
+  migrations/     0001 çekirdek tablolar · 0002 FTS5 projeksiyonu · 0003 kira, sync isteği, revision konumları · 0004 yayın başına kaynak kapsamı
   writer.rs       Tek yazıcı: kaynak, sync run, revision, review, publish, rebuild_fts, verify
   reader.rs       Salt okunur okuyucu: kapsamlı arama, as_of, geçmiş, kaynak kapsaması
+  serving.rs      Yayına bağlı, kapsam süzgeçli okumalar (M3)
   import.rs       M0 fixture korpusunu gerçek ingestion yolundan depoya aktarır
 crates/cvm-sync   M2: iç Git senkronizasyonu (sertleştirilmiş mirror, yol politikası, eşleme, kira, zamanlayıcı, webhook kapısı, CLI)
   ingest.rs       Tek koşu: kira → fetch → tara → eşle → hazırla → yayımla → kaydet
   mapping.rs      Dosya → work: numaralı dosyalar, tek dosya, başlık bölümleri; çakışmada betimleyici kimlik
   git.rs          `git` CLI sarmalayıcısı: bare mirror, çalışma ağacı yok, hook/submodule kapalı
-crates/cvm-e2e    ORTAK testler: M0 sözleşmesi × M1 depo × M2 senkronizasyon (üretim kodu yok; bkz. docs/joint-tests.md)
+crates/cvm-e2e    ORTAK testler: M0 sözleşmesi × M1 depo × M2 senkronizasyon × M3 sorgu (üretim kodu yok; bkz. docs/joint-tests.md)
 config/           cassandra.example.toml (gerçek depo için hazır yapılandırma)
 fixtures/m0       corpus.json, path_policy.json, watch_topics.json, requirements.json
 scripts           rehash_corpus.py (fixture revision ID'lerini yeniden hesaplar)
@@ -51,6 +57,10 @@ cargo build --release
 npx @modelcontextprotocol/inspector --cli ./target/release/cvm-mcp --method tools/list
 npx @modelcontextprotocol/inspector --cli ./target/release/cvm-mcp \
   --method tools/call --tool-name search_knowledge --tool-arg query="hypothesis 027"
+
+# gerçek depodan (CVM_DB yoksa sentetik fixture sunulur ve her cevap bunu uyarı olarak söyler)
+cargo run -p cvm-sync -- run-once config/cassandra.example.toml viam.db
+CVM_DB=viam.db ./target/release/cvm-mcp
 
 # özel proje kapsamıyla (M7'ye kadar ortam değişkeni; araç argümanı değildir)
 CVM_SCOPE_PROJECT=proj-alpha ./target/release/cvm-mcp
@@ -72,7 +82,7 @@ cargo run -p cvm-store -- search         viam.db "context compaction" [--project
 |---|---|
 | Rust toolchain + rmcp sürümünü sabitle | `rust-toolchain.toml` (1.89.0 — test edilen sürüm), `rmcp = "=3.11.0"` **ve** `rmcp-macros = "=3.11.0"` (macros ayrıca sabitlenmezse cargo en yeni 3.x'i seçer ve derleme kırılır) |
 | İstemcilerin MCP protokol sürümlerini kaydet | **Elle**: Codex / Claude / Gemini sürümlerini bir tabloya yaz |
-| `server/discover` + eski initialize testleri | Eski akış: `tests/stdio_handshake.rs`. `server/discover` için fixture **eklenmeli** (tel formatı doğrulanmadı) |
+| `server/discover` + eski initialize testleri | Eski akış: `tests/stdio_handshake.rs`; `server/discover` ve `initialize`'sız çağrı: `tests/tools.rs` |
 | Onboarding commit envanteri, allowlist, atıf eşlemesi | Veri + kurallar: `path_policy.json`, `policy.rs`. Gerçek repo envanteri **elle** |
 | Sentetik fixture'lar | `corpus.json`: dahili zincir (Hypothesis 027 → Stage 62 → ADR 0019), v1→v2 preprint, proje-özel not |
 | v1 zarf, ID kuralları, lisans politikası | Zarf + ID: kodda. Lisans politikası: kaynak başına `license` / `attribution` alanı; **politika metni** spec'ten |
@@ -91,9 +101,7 @@ cargo run -p cvm-store -- search         viam.db "context compaction" [--project
 
 ## Bilinçli sınırlar
 
-* `cvm-mcp` hâlâ M0'ın bellek içi aramasını kullanır; MCP aracını depoya bağlamak **M3**'tür
-  (cursor, `as_of`, `get_item`, `get_source_status` da orada).
-* Sıralama kalitesi (bm25 ayarı, ≥%80 top-5 recall) **M6**'dır. Minik fixture korpusunda bm25 dejenere olur
+* Sıralama kalitesi (bm25 ayarı, ≥%80 top-5 recall) **M6**'dır. M3, sırayı yayın başına sabit tutar ama kaliteyi ayarlamaz. Minik fixture korpusunda bm25 dejenere olur
   (bkz. `m1-storage.md`, "Bilinen sınırlar").
 * Kaynak adaptörleri, Git senkronizasyonu ve publisher akışı **M2**'dedir; M1 yalnızca depo katmanıdır.
 
@@ -108,6 +116,21 @@ cargo run -p cvm-store -- search         viam.db "context compaction" [--project
 | Kaynak başına kira, 30 dk yoklama, jitter, sınırlı backoff | `schedule.rs`, `source_lease`; süresi dolan kira devralınır, kiranın kaybı yayını engeller |
 | Publisher: tek işlem, staging cursor ≠ yayın watermark | `ingest.rs` + M1 `publish`; cursor yalnızca `succeeded` koşuda ilerler |
 | İmzalı webhook + kayıp webhook için yoklama | `webhook.rs` (karar mantığı; HTTP dinleyici M7); HMAC-SHA256 RFC 4231 vektörleriyle doğrulandı |
+
+## M3 görev durumu
+
+| Görev | Durum |
+|---|---|
+| `search_knowledge`, `get_item`, `get_source_status` | `cvm-query` + `cvm-mcp`; girdi ve çıktı şemaları ilan edilir |
+| Girdi ve erişim doğrulaması | Kapsam yalnızca süreç yapılandırmasından gelir; kapsam dışı kayıt "yok" ile aynı cevabı alır |
+| Yapılandırılmış çıktı + JSON metin; `isError` / protokol hatası ayrımı | `crates/cvm-mcp/tests/tools.rs` |
+| Yayına, sorguya ve kapsama bağlı cursor | Yenileme araya girse de tekrar/atlama yok (testli) |
+| `as_of` okumaları | Eski revision, eski konum, o günkü inceleme durumu ve o günkü kaynak kapsamı |
+| Hipotez → stage → sonuç zinciri | Aynı snapshot'tan metin atıflarıyla; kanıt satırı atıflı; belirsiz numaralar işaretli |
+| Entegrasyon testleri | `crates/cvm-e2e/tests/m3_service.rs` (replay, silme, kapsam, `as_of`, cursor); gerçek depo: `m3_live.rs` |
+
+`topic` süzgeci yoktur: hiçbir kayıt henüz konu taşımaz (**M4**). Diğer sınırlar:
+[`m3-developer-guide.md`](m3-developer-guide.md), bölüm 5.
 
 ## Bilinçli sınırlar (M2)
 

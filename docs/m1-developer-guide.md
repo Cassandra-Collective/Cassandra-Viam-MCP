@@ -323,7 +323,7 @@ Be explicit about these when reviewing:
 | 2 | **Ranking statistics are shared across scopes (measured).** Adding private documents can reverse the order a shared-scope caller sees. Result lists and counts do not leak; the order does. | Not a security boundary until authentication exists (M7). | Per-scope indexes in **M7**; acceptance test already present as the ignored test. **Until then, do not run a shared server with project-private evidence.** M3 must not expose raw `bm25`. See ADR 0001. |
 | 3 | **"Single writer" is enforced by type within one process**, and by SQLite locking across processes. A second writer waits up to 5 s, then errors; data is not corrupted. | Operational. | Run exactly one sync process. |
 | 4 | **Staleness thresholds are hard-coded** in `SourceKind::default_stale_after_secs`. | Config drift from the spec. | Read from the watch catalog in M2. |
-| 5 | **No pagination cursor.** `limit` is clamped to 1..=50. | Large result sets cannot be paged. | M3. |
+| 5 | **No pagination cursor.** `limit` is clamped to 1..=50. | Large result sets cannot be paged. | Done in M3, in `cvm-query`. |
 | 6 | **Backups:** WAL mode creates `-wal` and `-shm` files; copying only the `.db` file can produce an inconsistent backup. | Data safety. | Use the SQLite backup API or `VACUUM INTO` (M8). |
 
 ## 7. Changes made to M0 code

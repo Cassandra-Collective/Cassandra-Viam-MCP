@@ -1,7 +1,7 @@
 //! v1 zarf sözleşmesinin çalışma zamanı doğrulaması.
 //! Sunucu, sözleşmeyi ihlal eden bir zarfı ASLA istemciye göndermez.
 
-use crate::envelope::{Locator, ResponseEnvelope, ReviewState, SCHEMA_VERSION};
+use crate::envelope::{Citation, Locator, ResponseEnvelope, ReviewState, SCHEMA_VERSION};
 
 /// Boş liste = geçerli.
 pub fn validate(env: &ResponseEnvelope) -> Vec<String> {
@@ -31,22 +31,33 @@ pub fn validate(env: &ResponseEnvelope) -> Vec<String> {
             if c.work_id != r.work_id {
                 errs.push(format!("{at}: citation work_id differs from result"));
             }
-            if c.revision_id.work_id() != c.work_id {
-                errs.push(format!("{at}: revision_id does not belong to work_id"));
-            }
-            if c.work_id.source_slug() != c.source_id.slug() {
-                errs.push(format!("{at}: work_id does not belong to source_id"));
-            }
-            if c.license.trim().is_empty() {
-                errs.push(format!("{at}: empty license"));
-            }
-            if c.attribution.trim().is_empty() {
-                errs.push(format!("{at}: empty attribution"));
-            }
-            check_locator(&c.locator, &at, &mut errs);
+            check_citation(c, &at, &mut errs);
         }
     }
     errs
+}
+
+/// Tek bir atıfın kendi içindeki kuralları (zarf dışında dönen atıflar için de geçerlidir).
+pub fn validate_citation(c: &Citation) -> Vec<String> {
+    let mut errs = Vec::new();
+    check_citation(c, c.work_id.as_str(), &mut errs);
+    errs
+}
+
+fn check_citation(c: &Citation, at: &str, errs: &mut Vec<String>) {
+    if c.revision_id.work_id() != c.work_id {
+        errs.push(format!("{at}: revision_id does not belong to work_id"));
+    }
+    if c.work_id.source_slug() != c.source_id.slug() {
+        errs.push(format!("{at}: work_id does not belong to source_id"));
+    }
+    if c.license.trim().is_empty() {
+        errs.push(format!("{at}: empty license"));
+    }
+    if c.attribution.trim().is_empty() {
+        errs.push(format!("{at}: empty attribution"));
+    }
+    check_locator(&c.locator, at, errs);
 }
 
 fn check_locator(loc: &Locator, at: &str, errs: &mut Vec<String>) {

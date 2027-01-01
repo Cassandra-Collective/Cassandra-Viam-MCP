@@ -83,7 +83,7 @@ M0 zip'i derlenmiyordu; M1'e başlamadan önce şunlar düzeltildi:
    `VACUUM INTO` kullanılmalıdır (M8).
 5. **Bayatlık eşikleri** (`git 2 sa`, `release 12 sa`, `arXiv 36 sa`) `SourceKind::default_stale_after_secs` içinde
    sabit; M2'de katalogdan okunmalı.
-6. **Sayfalama (cursor) yoktur;** `limit` 1–50 arasına sıkıştırılır. Cursor M3'tedir.
+6. **Sayfalama (cursor) yoktur;** `limit` 1–50 arasına sıkıştırılır. Cursor M3'te `cvm-query` katmanında eklendi.
 7. **Doğrulama ortamı:** Rust 1.89 / Linux; araç zinciri de 1.89.0'a sabitli (test edilen = sabitlenen). `rustfmt` bu ortamda
    Rust 1.89'a ait değil, dağıtımın sürümüydü; CI'ın `cargo fmt --check` adımı farklı sonuç verirse `cargo fmt --all` çalıştırıp commit'leyin.
    `clippy` çalıştırılamadı. Gerçek Codex / Claude / Gemini istemcileriyle denenmedi.
