@@ -883,7 +883,8 @@ fn unusable_arguments_are_correctable_errors() {
 /// FTS5 söz dizimi ve SQL, sorgudan geçemez.
 #[test]
 fn hostile_queries_are_just_words() {
-    let s = service(&synced());
+    let env = synced(); // geçici değer olsaydı deposu satır sonunda silinirdi
+    let s = service(&env);
     for q in [
         "\"unterminated",
         "title:secret OR NEAR(a b)",
