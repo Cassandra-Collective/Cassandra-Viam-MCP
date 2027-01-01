@@ -12,7 +12,7 @@ Milestone Planı'nın **M0 (Uyumluluk ve sözleşmeler)**, **M1 (Depolama ve sü
 > deposuyla elle çalıştırıldı: 144 work, 144/144 atıf ve 1028 bağlantının kanıt satırı aynı commit'te çözüldü.
 > **Doğrulanmayanlar:** gerçek Codex / Claude / Gemini istemcileriyle denenmedi; M3 değişiklikleri Linux'ta çalıştırılmadı
 > (Unix'e özgü hook ve symlink testleri Windows'ta derlenmez, CI'da koşar).
-> Ayrıntılar: [`m1-developer-guide.md`](m1-developer-guide.md), [`m2-developer-guide.md`](m2-developer-guide.md), [`m3-developer-guide.md`](m3-developer-guide.md), [`joint-tests.md`](joint-tests.md).
+> Ayrıntılar: [`m1-developer-guide.md`](m1-developer-guide.md), [`m2-developer-guide.md`](m2-developer-guide.md), [`m3-developer-guide.md`](m3-developer-guide.md), [`m3-change-guide.md`](m3-change-guide.md), [`joint-tests.md`](joint-tests.md).
 > **Açık karar kaydı:** [`decisions/0001-fts-ranking-and-scope-isolation.md`](decisions/0001-fts-ranking-and-scope-isolation.md).
 
 ## Yapı
