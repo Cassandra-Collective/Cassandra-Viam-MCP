@@ -93,6 +93,33 @@ id_type!(SourceId);
 id_type!(WorkId);
 id_type!(RevisionId);
 
+/// Kimlikler JSON'da metindir; dil bilgisi şemaya `pattern` olarak yansır.
+#[cfg(feature = "schema")]
+macro_rules! id_schema {
+    ($name:ident, $pattern:literal) => {
+        impl schemars::JsonSchema for $name {
+            fn schema_name() -> std::borrow::Cow<'static, str> {
+                stringify!($name).into()
+            }
+            fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+                schemars::json_schema!({ "type": "string", "pattern": $pattern })
+            }
+        }
+    };
+}
+#[cfg(feature = "schema")]
+id_schema!(SourceId, "^src:[a-z0-9][a-z0-9._-]{0,63}$");
+#[cfg(feature = "schema")]
+id_schema!(
+    WorkId,
+    "^work:[a-z0-9][a-z0-9._-]{0,63}/[a-z0-9][a-z0-9._-]{0,63}$"
+);
+#[cfg(feature = "schema")]
+id_schema!(
+    RevisionId,
+    "^rev:[a-z0-9][a-z0-9._-]{0,63}/[a-z0-9][a-z0-9._-]{0,63}@[0-9a-f]{16}$"
+);
+
 impl SourceId {
     pub fn parse(s: &str) -> Result<Self, IdError> {
         let slug = s.strip_prefix("src:").ok_or(IdError::WrongPrefix("src:"))?;

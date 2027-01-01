@@ -336,7 +336,7 @@ two design flaws in section 5.3, both fixed before this guide was written. The r
 | 7 | Lease renewal happens before publish only. A scan that outlasts the TTL is detected at publish time (safe), not earlier. | Wasted work, never wrong data. | Renew during long scans if repositories grow large. |
 | 8 | The webhook listener, TLS, and authentication do not exist. | Webhooks cannot be received yet. | M7. |
 | 9 | `watch` has no signal handling; stopping it relies on lease expiry. | None for correctness. | Optional. |
-| 10 | Linux only. Symlink tests are Unix-gated; Windows was not tried. | Portability. | Add a Windows CI job if needed. |
+| 10 | Developed on Linux. The suite also passes on Windows 11 since M3, where symlink and hook tests are not compiled. HTTPS fetches on Windows needed `SystemRoot` in the cleared environment. | Portability. | Add a Windows CI job if needed. |
 | 11 | No scale test. Blobs are re-read on every scan of a changed commit (no object-id cache). | Fine at 52 files; unknown at thousands. | Measure before raising `max_files`. |
 | 12 | Partial scans publish a subset. The alternative (publish nothing until the scan is complete) is stricter but can stall ingestion forever if the cap is too low. | Design choice. | Revisit with real operations data. |
 
@@ -363,6 +363,8 @@ sqlite3 viam.db "SELECT sync_run_id, outcome, staging_cursor, items_seen, items_
 ```
 
 ## 9. Handoff to M3
+
+> M3 is done: see [`m3-developer-guide.md`](m3-developer-guide.md). Its section 4 lists problems it found in M2 and fixed.
 
 M3 wires the MCP tools to the store. What it can rely on:
 

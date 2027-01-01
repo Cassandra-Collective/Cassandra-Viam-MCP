@@ -1,6 +1,6 @@
 //! Uçtan uca M0 kapısı: gerçek binary'yi stdio üzerinden, eski (initialize) el sıkışmasıyla sürer.
 //!
-//! `server/discover` akışı için ayrı fixture eklenecek (bkz. README, "M0 kalan işler").
+//! `server/discover` akışı ve M3 araçları `tools.rs` içindedir.
 
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, Command, Stdio};

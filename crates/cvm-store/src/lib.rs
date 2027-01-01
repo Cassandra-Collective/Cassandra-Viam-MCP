@@ -14,10 +14,12 @@ pub mod migrate;
 pub mod model;
 mod ops;
 mod reader;
+mod serving;
 mod writer;
 
 pub use model::*;
 pub use reader::Reader;
+pub use serving::*;
 pub use writer::Writer;
 
 #[derive(Debug, thiserror::Error)]

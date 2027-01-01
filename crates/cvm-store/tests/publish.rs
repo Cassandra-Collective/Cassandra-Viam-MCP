@@ -415,3 +415,26 @@ fn sync_runs_track_the_last_complete_success_separately_from_attempts() {
         Err(StoreError::Invalid(_))
     ));
 }
+
+/// Bir araç cevabının bütün sorguları aynı ana bakmalı: arada yayın olsa da okuyucu onu görmez.
+#[test]
+fn a_reader_snapshot_does_not_move_when_a_publication_lands() {
+    let db = db();
+    let mut w = Writer::open(&db.path).unwrap();
+    w.upsert_source(&source("alpha", Visibility::Shared))
+        .unwrap();
+    let a = revision("alpha", "one", "One", "first", "2026-11-02T00:00:00Z");
+    w.add_revision(&a).unwrap();
+    publish(&mut w, vec![pair(&a)], "2026-11-03T00:00:00Z");
+
+    let pinned = Reader::open(&db.path).unwrap();
+    pinned.begin_snapshot().unwrap();
+    let b = revision("alpha", "two", "Two", "second", "2026-11-02T00:00:00Z");
+    w.add_revision(&b).unwrap();
+    publish(&mut w, vec![pair(&b)], "2026-11-04T00:00:00Z");
+    assert_eq!(pinned.publication_count().unwrap(), 1);
+    assert_eq!(
+        Reader::open(&db.path).unwrap().publication_count().unwrap(),
+        2
+    );
+}

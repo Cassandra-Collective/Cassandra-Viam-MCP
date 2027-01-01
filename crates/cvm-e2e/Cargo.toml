@@ -13,3 +13,4 @@ cvm-sync = { path = "../cvm-sync" }
 serde_json.workspace = true
 tempfile = "3"
 rusqlite = "=0.40.2"
+cvm-query = { path = "../cvm-query" }

@@ -2,6 +2,11 @@
 
 **Durum:** Kabul edildi (M1). **Kapanış:** sıralama kalitesi → M6, kapsam yalıtımı → M7.
 
+> **M3 notu:** MCP araçları artık FTS5'in `bm25()` değerini kullanmaz; FTS5 yalnızca aday bulur, sıra yayının çağırana görünür
+> üyelerinden hesaplanır (`crates/cvm-query/src/rank.rs`). Bu yüzden 2. maddedeki sıra sızıntısı **araç yüzeyinde yoktur**
+> (`private_documents_do_not_change_what_a_shared_caller_sees`). `Reader::search` ve `cvm-store search` eski davranışı korur;
+> aşağıdaki M7 kabul testi bu nedenle hâlâ `#[ignore]`. Kural 1 geçerliliğini korur: kapsam henüz bir güvenlik sınırı değildir.
+
 ## Bağlam
 
 M1'in sonunda iki açık nokta kaldı:

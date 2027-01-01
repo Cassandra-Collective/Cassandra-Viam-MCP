@@ -8,6 +8,7 @@ use crate::ids::{RevisionId, SourceId, WorkId};
 pub const SCHEMA_VERSION: &str = "cvm.v1";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum Status {
     Ok,
@@ -18,6 +19,7 @@ pub enum Status {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum WorkKind {
     Hypothesis,
@@ -30,6 +32,7 @@ pub enum WorkKind {
 
 /// discovered → reviewed → needs_review (M5 iş akışı bu değerleri kullanır).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum ReviewState {
     Discovered,
@@ -38,6 +41,7 @@ pub enum ReviewState {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum Freshness {
     Fresh,
@@ -47,6 +51,7 @@ pub enum Freshness {
 
 /// `Shared`: kimliği doğrulanmış her kullanıcıya açık. `Project`: yalnızca o projenin kapsamına.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "scope", content = "project", rename_all = "snake_case")]
 pub enum Visibility {
     Shared,
@@ -55,6 +60,7 @@ pub enum Visibility {
 
 /// Kesin konum: dahili için Git (repo, ref, commit, path, satır), harici için kaynak kimliği + sürüm.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Locator {
     Git {
@@ -81,6 +87,7 @@ pub enum Locator {
 
 /// Tarih alanları bilerek ayrı tutulur (RFC 3339 metin).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct SourceDates {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub published_at: Option<String>,
@@ -95,6 +102,7 @@ pub struct SourceDates {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Citation {
     pub source_id: SourceId,
     pub work_id: WorkId,
@@ -106,6 +114,7 @@ pub struct Citation {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct ResultItem {
     pub work_id: WorkId,
     pub kind: WorkKind,
@@ -117,6 +126,7 @@ pub struct ResultItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct SourceCoverage {
     pub source_id: SourceId,
     pub display_name: String,
@@ -126,12 +136,14 @@ pub struct SourceCoverage {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct Coverage {
     pub published_watermark: String,
     pub sources: Vec<SourceCoverage>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct ResponseEnvelope {
     pub schema_version: String,
     pub status: Status,

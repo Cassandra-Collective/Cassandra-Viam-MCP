@@ -7,6 +7,8 @@ publish.workspace = true
 
 [dependencies]
 cvm-core = { path = "../cvm-core" }
+cvm-query = { path = "../cvm-query" }
+cvm-store = { path = "../cvm-store" }
 serde.workspace = true
 serde_json.workspace = true
 
@@ -18,5 +20,9 @@ rmcp-macros = "=3.11.0"
 
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-std"] }
 anyhow = "1"
+tempfile = "3" # CVM_DB verilmediğinde örnek veri deposu
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+[dev-dependencies]
+cvm-sync = { path = "../cvm-sync" }
