@@ -86,8 +86,8 @@ heading_prefix = "## Stage "
 work_prefix = "stage"
 work_kind = "stage"
 
-# OWNER: ADR 0010 iki ayrı dosyaya sahip. Varsayılan: yola göre ilk dosya `adr-0010`, ikincisi `adr-0010-2`
-# (uyarıyla). Kalıcı kimlik için sabitleyin:
+# OWNER: ADR 0010 iki ayrı dosyaya sahip. Varsayılan: ikisi de dosya adından bir betimleyici alır
+# (`adr-0010-<dosya adının kalanı>`, uyarıyla). Kalıcı kimlik için sabitleyin:
 # [[overrides]]
 # path = "docs/decisions/0010-<ikinci-dosyanın-adı>.md"
 # work_slug = "adr-0010-phase-2"

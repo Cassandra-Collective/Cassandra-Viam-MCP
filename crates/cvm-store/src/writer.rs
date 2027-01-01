@@ -96,6 +96,21 @@ impl Writer {
         Ok(self.conn.last_insert_rowid())
     }
 
+    /// Süren koşunun yapılandırma özetini kaydeder (bkz. `SyncStats::last_succeeded_config`).
+    pub fn set_sync_run_config(&mut self, run_id: i64, digest: &str) -> Result<()> {
+        let changed = self.conn.execute(
+            "UPDATE sync_run SET config_digest = ?2 WHERE sync_run_id = ?1 AND outcome = 'running'",
+            params![run_id, digest],
+        )?;
+        if changed == 1 {
+            Ok(())
+        } else {
+            Err(StoreError::Invalid(format!(
+                "sync run {run_id} is not running"
+            )))
+        }
+    }
+
     /// Koşuyu bitirir ve kaynak sağlığını AYNI işlemde günceller.
     /// Yalnızca `Succeeded` "son tam başarı"yı ilerletir; `Partial` ve `Failed` ilerletmez.
     pub fn finish_sync_run(&mut self, run_id: i64, f: &SyncFinish) -> Result<()> {
@@ -431,6 +446,24 @@ impl Writer {
         crate::ops::current_members_of_source(&self.conn, source)
     }
 
+    /// Güncel üyelerden birinin, başarısız bir yayından askıda kalmış konumu var mı?
+    pub fn has_unpublished_locations(&self, source: &SourceId) -> Result<bool> {
+        crate::ops::has_unpublished_locations(&self.conn, source)
+    }
+
+    /// Güncel yayının watermark'ı; yayın yoksa `None`.
+    pub fn current_watermark(&self) -> Result<Option<String>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT p.watermark FROM current_publication c JOIN publication p USING (publication_id)
+                 WHERE c.singleton = 1",
+                [],
+                |r| r.get(0),
+            )
+            .optional()?)
+    }
+
     /// Bir revision'ın en son bilinen konumu.
     pub fn latest_locator(
         &self,
@@ -464,8 +497,21 @@ impl Writer {
     /// Yeni bir yayın oluşturur ve "güncel yayın" işaretçisini AYNI işlemde ilerletir.
     /// Herhangi bir doğrulama başarısız olursa hiçbir şey değişmez (önceki yayın okunabilir kalır).
     pub fn publish(&mut self, req: &PublishRequest) -> Result<i64> {
+        self.publish_from(req, None)
+    }
+
+    /// `publish` ile aynı; ek olarak yayını üreten kaynağın durumunu kapsam kaydına işler. Diğer kaynakların
+    /// kapsamı önceki yayından ve `source_health`'ten taşınır. Kapsam, yayınla AYNI işlemde yazılır.
+    pub fn publish_from(
+        &mut self,
+        req: &PublishRequest,
+        from: Option<&PublishingSource>,
+    ) -> Result<i64> {
         validate_utc(&req.created_at)?;
         validate_utc(&req.watermark)?;
+        if let Some(f) = from {
+            validate_utc(&f.observed_at)?;
+        }
         let reject = |m: String| StoreError::PublishRejected(m);
 
         let tx = self
@@ -572,7 +618,23 @@ impl Writer {
                 let (w, rev) = row?;
                 before.insert(w, rev);
             }
-            if before == members && *prev_mark == req.watermark {
+            // Kaynak yeni bir commit'i temsil ediyorsa istek tekrar değildir: kapsam kaydı değişecektir.
+            let same_cursor = match from {
+                None => true,
+                Some(f) => {
+                    let recorded: Option<String> = tx
+                        .query_row(
+                            "SELECT cursor FROM publication_source
+                             WHERE publication_id = ?1 AND source_id = ?2",
+                            params![prev_id, f.source_id.as_str()],
+                            |r| r.get(0),
+                        )
+                        .optional()?
+                        .flatten();
+                    recorded == f.cursor
+                }
+            };
+            if before == members && *prev_mark == req.watermark && same_cursor {
                 return Ok(*prev_id);
             }
         }
@@ -588,6 +650,37 @@ impl Writer {
             )?;
             for (w, rev) in &members {
                 ins.execute(params![pid, w, rev])?;
+            }
+        }
+        // Yayın anındaki kapsam. Yayından SONRA olmuş bir yenileme bu yayına atfedilmez (geçmiş tarihli aktarımlar).
+        tx.execute(
+            "INSERT INTO publication_source
+                 (publication_id, source_id, cursor, refreshed_at, complete, stale_after_secs)
+             SELECT ?1, s.source_id, prev.cursor,
+                    CASE WHEN h.last_success_at <= ?2 THEN h.last_success_at END,
+                    prev.complete, s.stale_after_secs
+             FROM source s
+             LEFT JOIN source_health h ON h.source_id = s.source_id
+             LEFT JOIN publication_source prev ON prev.source_id = s.source_id AND prev.publication_id = ?3
+             WHERE s.source_id IS NOT ?4",
+            params![
+                pid,
+                req.created_at,
+                prev.as_ref().map(|(id, _, _)| *id),
+                from.map(|f| f.source_id.as_str())
+            ],
+        )?;
+        if let Some(f) = from {
+            let changed = tx.execute(
+                "INSERT INTO publication_source
+                     (publication_id, source_id, cursor, refreshed_at, complete, stale_after_secs)
+                 SELECT ?1, s.source_id, ?3, CASE WHEN ?4 THEN ?5 ELSE h.last_success_at END, ?4, s.stale_after_secs
+                 FROM source s LEFT JOIN source_health h ON h.source_id = s.source_id
+                 WHERE s.source_id = ?2",
+                params![pid, f.source_id.as_str(), f.cursor, f.complete, f.observed_at],
+            )?;
+            if changed != 1 {
+                return Err(reject(format!("unknown source {}", f.source_id)));
             }
         }
         // İlk kez yayımlanan revision'lar dizine girer (yayımlanmamış içerik istatistiği etkilemez).

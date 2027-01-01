@@ -91,6 +91,18 @@ pub struct PublishRequest {
     pub retire: Vec<WorkId>,
 }
 
+/// Yayını üreten kaynağın durumu. Kendi koşusu yayın anında henüz bitmediği için `source_health`'ten okunamaz.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PublishingSource {
+    pub source_id: SourceId,
+    /// Okunan sağlayıcı durumu (Git: tam commit).
+    pub cursor: Option<String>,
+    /// Taramanın temsil ettiği an.
+    pub observed_at: String,
+    /// `false`: tarama eksik kaldı; "son tam yenileme" ilerlemez.
+    pub complete: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PublicationInfo {
     pub id: i64,
@@ -134,4 +146,6 @@ pub struct SyncStats {
     pub runs: u64,
     /// En son `succeeded` koşunun staging cursor'ı (ör. işlenen commit).
     pub last_succeeded_cursor: Option<String>,
+    /// Aynı koşunun yapılandırma özeti; kaydedilmemişse `None`.
+    pub last_succeeded_config: Option<String>,
 }

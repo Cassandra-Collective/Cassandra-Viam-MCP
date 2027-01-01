@@ -8,11 +8,11 @@ const MAX_TERMS: usize = 16;
 /// Rust'ın `to_lowercase`'i yerel ayardan bağımsızdır: `I` → `i`, `İ` → `i` + birleşik nokta;
 /// bu yüzden `İ` önce açıkça katlanır.
 pub fn fold(s: &str) -> String {
-    s.replace('İ', "i").replace('ı', "i").to_lowercase()
+    s.replace(['İ', 'ı'], "i").to_lowercase()
 }
 
 /// M0 aramasıyla aynı tokenlaştırma: alfasayısal olmayanlarda böl, küçük harfe çevir,
-/// >= 2 karakter, tekilleştir. Her terim tırnaklanır ve `OR` ile birleştirilir
+/// en az 2 karakter, tekilleştir. Her terim tırnaklanır ve `OR` ile birleştirilir
 /// (doğal dil sorularında tüm terimlerin eşleşmesi beklenemez; sıralamayı bm25 yapar).
 pub fn match_expression(query: &str) -> Option<String> {
     let mut seen: Vec<String> = Vec::new();

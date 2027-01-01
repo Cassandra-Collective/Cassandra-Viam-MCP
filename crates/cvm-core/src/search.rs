@@ -26,11 +26,29 @@ impl Scope {
     }
 }
 
-pub fn tokens(s: &str) -> HashSet<String> {
-    s.split(|c: char| !c.is_alphanumeric())
+/// Karşılaştırma için katlama: küçük harf, işaretler (`ç ş ğ ö ü é`…) atılır, `ı` / `İ` → `i`.
+/// FTS5 dizinindeki `unicode61 remove_diacritics 2` + Türkçe katlamayla aynı sonucu verir; aksi halde dizinin
+/// bulduğu bir kaydın satır atıfı yanlış satıra düşerdi.
+pub fn fold(s: &str) -> String {
+    use unicode_normalization::{char::is_combining_mark, UnicodeNormalization};
+    s.nfd()
+        .filter(|c| !is_combining_mark(*c))
+        .collect::<String>()
+        .to_lowercase()
+        .replace('ı', "i")
+}
+
+/// Metindeki sırayla, tekrarlarıyla birlikte arama terimleri (>= 2 karakter, katlanmış).
+pub fn token_list(s: &str) -> Vec<String> {
+    fold(s)
+        .split(|c: char| !c.is_alphanumeric())
         .filter(|t| t.chars().count() >= 2)
-        .map(str::to_lowercase)
+        .map(str::to_owned)
         .collect()
+}
+
+pub fn tokens(s: &str) -> HashSet<String> {
+    token_list(s).into_iter().collect()
 }
 
 fn score(item: &ItemRecord, q: &HashSet<String>) -> u32 {
@@ -164,6 +182,21 @@ pub fn search(corpus: &Corpus, scope: &Scope, query: &str, limit: usize) -> Resp
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn turkish_and_accented_text_folds_like_the_index() {
+        assert_eq!(
+            fold("ISPARTA ısı İstanbul ÇALIŞMA"),
+            "isparta isi istanbul calisma"
+        );
+        assert_eq!(
+            fold("re\u{301}sume\u{301}"),
+            fold("résumé"),
+            "decomposed input"
+        );
+        let (line, text) = best_line("giriş\nIsı ve çalışma\nson", &tokens("isi CALISMA"));
+        assert_eq!((line, text.as_str()), (2, "Isı ve çalışma"));
+    }
     use crate::catalog;
     use crate::validate::validate;
 

@@ -277,6 +277,7 @@ fn apply(
             }
             #[cfg(not(unix))]
             {
+                let _ = symlinks;
                 name = "agent guide edit";
                 let b = m.body("Agent guide");
                 m.agent = Some(b);
@@ -521,8 +522,10 @@ fn assert_diverse(c: &BTreeMap<&'static str, usize>, needs_force_push: bool) {
         "delete hypothesis",
         "add ADR",
         "edit stage section",
-        "hostile symlink",
         "CRLF conversion",
+        // Sembolik bağ işlemi yalnızca unix'te üretilir; başka yerde `apply` onu zararsız bir düzenlemeyle değiştirir.
+        #[cfg(unix)]
+        "hostile symlink",
     ] {
         assert!(
             c.get(must_have).copied().unwrap_or(0) >= 1,

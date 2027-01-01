@@ -6,8 +6,11 @@ use std::sync::Arc;
 use cvm_core::envelope::{Locator, SourceDates};
 use cvm_core::ids::{RevisionId, WorkId};
 use cvm_store::{
-    AddOutcome, NewRevision, NewSource, PublishRequest, SourceKind, SyncFinish, SyncOutcome, Writer,
+    AddOutcome, NewRevision, NewSource, PublishRequest, PublishingSource, SourceKind, SyncFinish,
+    SyncOutcome, Writer,
 };
+
+use sha2::Digest;
 
 use crate::config::SyncConfig;
 use crate::git::GitMirror;
@@ -235,6 +238,20 @@ impl SyncEngine {
         Ok(rep)
     }
 
+    /// Aynı commit'ten farklı sonuç çıkarabilecek her ayarın özeti. Biçim değişirse (ör. yeni alan) tek sonucu
+    /// bir kez fazladan taramadır.
+    fn config_digest(&self) -> String {
+        let c = &self.cfg;
+        let raw = format!(
+            "{:?}|{:?}|{:?}|{}|{}|{}",
+            c.policy, c.mapping, c.overrides, c.git.repo, c.git.git_ref, c.git.max_files
+        );
+        sha2::Sha256::digest(raw.as_bytes())
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect()
+    }
+
     fn notes(&self, rep: &SyncReport) -> String {
         let mut lines = Vec::new();
         if let Some(c) = &rep.commit {
@@ -282,7 +299,12 @@ impl SyncEngine {
         rep.commit = Some(commit.clone());
 
         let stats = w.sync_stats(&self.source_id)?;
-        if stats.last_succeeded_cursor.as_deref() == Some(commit.as_str()) {
+        let digest = self.config_digest();
+        w.set_sync_run_config(run_id, &digest)?;
+        // Kısa yol yalnızca hem commit hem de eşleme/politika aynıysa geçerlidir.
+        if stats.last_succeeded_cursor.as_deref() == Some(commit.as_str())
+            && stats.last_succeeded_config.as_deref() == Some(digest.as_str())
+        {
             rep.status = RunStatus::NoChange;
             return Ok(Done {
                 cursor: Some(commit),
@@ -408,7 +430,10 @@ impl SyncEngine {
         rep.works_retired = retire.len();
         let partial = scan.truncated;
 
-        if set.is_empty() && retire.is_empty() && rep.locations_updated == 0 {
+        // Önceki bir koşu konumları kaydedip yayımlayamamış olabilir (kira kaybı, çökme): o konumlar
+        // `same_place` ile "değişmemiş" görünür ama okuyucular hâlâ eski yolu görür.
+        let pending = rep.locations_updated > 0 || w.has_unpublished_locations(&self.source_id)?;
+        if set.is_empty() && retire.is_empty() && !pending {
             rep.status = RunStatus::NoChange;
             return Ok(Done {
                 cursor: Some(commit),
@@ -430,13 +455,27 @@ impl SyncEngine {
             return Err(RunError::LeaseLost);
         }
         let short: String = commit.chars().take(12).collect();
-        let pid = w.publish(&PublishRequest {
-            created_at: now.to_owned(),
-            watermark: now.to_owned(),
-            note: Some(format!("git {short} {git_ref}")),
-            set,
-            retire,
-        })?;
+        // Yayın zamanı koşunun BAŞI değil, yayın anıdır: bu koşu sürerken başka bir kaynak yayımlamış olabilir ve
+        // yayın zamanları geriye gidemez. Watermark da (bütün kaynaklar için ortak) aynı nedenle geriye çekilmez.
+        let watermark = match w.current_watermark()? {
+            Some(current) if current.as_str() > now => current,
+            _ => now.to_owned(),
+        };
+        let pid = w.publish_from(
+            &PublishRequest {
+                created_at: t,
+                watermark,
+                note: Some(format!("git {short} {git_ref}")),
+                set,
+                retire,
+            },
+            Some(&PublishingSource {
+                source_id: self.source_id.clone(),
+                cursor: Some(commit.clone()),
+                observed_at: now.to_owned(),
+                complete: !partial,
+            }),
+        )?;
         rep.publication = Some(pid);
         rep.status = RunStatus::Published;
         Ok(Done {

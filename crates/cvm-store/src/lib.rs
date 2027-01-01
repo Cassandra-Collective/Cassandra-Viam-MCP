@@ -61,8 +61,16 @@ pub fn validate_utc(ts: &str) -> Result<()> {
         )));
     }
     let n = |r: std::ops::Range<usize>| ts[r].parse::<u32>().unwrap_or(u32::MAX);
-    let ok = (1..=12).contains(&n(5..7))
-        && (1..=31).contains(&n(8..10))
+    let (year, month) = (n(0..4), n(5..7));
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month {
+        2 if leap => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    };
+    let ok = (1..=12).contains(&month)
+        && (1..=days).contains(&n(8..10))
         && n(11..13) <= 23
         && n(14..16) <= 59
         && n(17..19) <= 59;

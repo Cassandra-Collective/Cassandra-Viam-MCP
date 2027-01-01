@@ -17,7 +17,11 @@ fn the_real_cassandra_repo_syncs_and_every_citation_resolves() {
     let dir = tempfile::tempdir().unwrap();
     let mirror = dir.path().join("mirror.git");
     let text = include_str!("../../../config/cassandra.example.toml")
-        .replace("var/mirrors/cassandra.git", mirror.to_str().unwrap());
+        // TOML dizgesinde `\` kaçış karakteridir (Windows yolları).
+        .replace(
+            "var/mirrors/cassandra.git",
+            &mirror.display().to_string().replace('\\', "/"),
+        );
     let cfg = SyncConfig::from_toml(&text).unwrap();
     let db = dir.path().join("viam.db");
     let mut w = Writer::open(&db).unwrap();

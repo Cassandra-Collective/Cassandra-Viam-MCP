@@ -20,7 +20,7 @@ fn migrate_import_check_rebuild_and_search_work_end_to_end() {
 
     let (code, out, _) = run(&["migrate", db]);
     assert_eq!(code, 0);
-    assert!(out.contains("schema v3"), "{out}");
+    assert!(out.contains("schema v4"), "{out}");
 
     assert_eq!(run(&["import-fixture", db]).0, 0);
     assert_eq!(run(&["check", db]).0, 0);
