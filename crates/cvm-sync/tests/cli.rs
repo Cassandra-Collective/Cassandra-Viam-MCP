@@ -2,6 +2,9 @@ mod common;
 use common::*;
 use std::process::Command;
 
+#[path = "common/provider.rs"]
+mod provider;
+
 fn run(args: &[&str]) -> (i32, String, String) {
     let out = Command::new(env!("CARGO_BIN_EXE_cvm-sync"))
         .args(args)
@@ -87,4 +90,20 @@ fn bad_usage_and_bad_config_are_reported() {
         1,
         "config is validated before the command is known to be valid"
     );
+}
+
+#[test]
+fn status_of_an_external_source_lists_its_topics_without_using_the_network() {
+    let mut e = provider::Ext::new();
+    let toml = "[source]\nid = \"src:arxiv\"\ndisplay_name = \"arXiv\"\nlicense = \"CC0-1.0\"\nattribution = \"arXiv\"\n\
+                [arxiv]\ntopics_file = \"topics.json\"\nreconcile_hours = 0\n";
+    let cfg = e.dir.path().join("arxiv.toml");
+    std::fs::write(&cfg, toml).unwrap();
+    let engine = e.engine_from(toml, "w");
+    e.run(&engine);
+    let (code, out, err) = run(&["status", cfg.to_str().unwrap(), e.db.to_str().unwrap()]);
+    assert_eq!(code, 0, "{out}{err}");
+    for needle in ["src:arxiv", "topic-a complete", "topic-b complete"] {
+        assert!(out.contains(needle), "missing `{needle}` in:\n{out}");
+    }
 }

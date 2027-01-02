@@ -8,6 +8,7 @@
 //! Alan tipleri (`WorkId`, `RevisionId`, `Locator`, `Visibility`...) `cvm-core`'dan gelir.
 
 mod db;
+mod external;
 pub mod fts;
 pub mod import;
 pub mod migrate;
@@ -17,6 +18,7 @@ mod reader;
 mod serving;
 mod writer;
 
+pub use external::{TopicCoverage, WorkState, WorkStatus};
 pub use model::*;
 pub use reader::Reader;
 pub use serving::*;

@@ -36,6 +36,10 @@ pub struct SearchRequest {
     /// Only search shared sources, or only project-restricted ones. Cannot widen the caller's access.
     #[serde(default)]
     pub scope: Option<ScopeFilter>,
+    /// Only return papers and releases collected for this watch topic, e.g. "evaluation-and-agents". get_source_status
+    /// lists the topics. Internal documents have no topic and are left out.
+    #[serde(default)]
+    pub topic: Option<String>,
     /// Read the snapshot that was current at this UTC time (YYYY-MM-DDTHH:MM:SSZ). Omit for the current snapshot.
     #[serde(default)]
     pub as_of: Option<String>,

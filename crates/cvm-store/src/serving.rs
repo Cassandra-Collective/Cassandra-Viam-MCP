@@ -19,6 +19,8 @@ pub struct Filter {
     pub source: Option<SourceId>,
     pub project: Option<String>,
     pub visibility: Option<VisibilityFilter>,
+    /// Yalnızca bu izleme konusuna atanmış work'ler.
+    pub topic: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -94,19 +96,24 @@ fn freshness_sql(now: &str, at: &str, limit: &str) -> String {
         .replace("{limit}", limit)
 }
 
-/// Süzgeç koşulu: parametreler `kinds` (JSON dizi ya da NULL), `source`, `project`, `visibility` sırasıyla `?n`'den başlar.
+/// Süzgeç koşulu: parametreler `kinds` (JSON dizi ya da NULL), `source`, `project`, `visibility`, `topic` sırasıyla `?n`'den başlar.
 fn filter_sql(n: usize) -> String {
     format!(
         "(?{n} IS NULL OR w.kind IN (SELECT value FROM json_each(?{n})))
          AND (?{} IS NULL OR s.source_id = ?{})
          AND (?{} IS NULL OR s.visibility_project = ?{})
-         AND (?{} IS NULL OR s.visibility_scope = ?{})",
+         AND (?{} IS NULL OR s.visibility_scope = ?{})
+         AND (?{} IS NULL OR EXISTS (
+             SELECT 1 FROM work_topic t WHERE t.work_id = w.work_id AND t.topic = ?{}
+             AND t.assigned_at <= (SELECT created_at FROM publication WHERE publication_id = m.publication_id)))",
         n + 1,
         n + 1,
         n + 2,
         n + 2,
         n + 3,
-        n + 3
+        n + 3,
+        n + 4,
+        n + 4
     )
 }
 
@@ -223,7 +230,8 @@ impl Reader {
                 kinds_json(filter),
                 filter.source.as_ref().map(SourceId::as_str),
                 filter.project,
-                filter.visibility.map(VisibilityFilter::as_str)
+                filter.visibility.map(VisibilityFilter::as_str),
+                filter.topic
             ],
             map_revision,
         )?;
@@ -254,7 +262,8 @@ impl Reader {
                 kinds_json(filter),
                 filter.source.as_ref().map(SourceId::as_str),
                 filter.project,
-                filter.visibility.map(VisibilityFilter::as_str)
+                filter.visibility.map(VisibilityFilter::as_str),
+                filter.topic
             ],
             |r| {
                 Ok(CorpusStats {

@@ -115,7 +115,7 @@ Each has a regression test that failed before the fix, except where noted.
 
 | Limit | Plan |
 | --- | --- |
-| No `topic` filter: no item carries a topic yet. | With the watch catalog, M4. |
+| No `topic` filter in M3. | Done in M4, see [`m4-developer-guide.md`](m4-developer-guide.md). |
 | Ranking can put a record that quotes another above the record itself: in the real repository a question about hypothesis 027 returns ADR 0019 first and the hypothesis second. Results are judged by the top 5. | M6. |
 | Ambiguous numbers add noise: hypothesis 027 has 43 links, most of them to the 28 sections called "Stage 58". At most 50 are returned, unambiguous ones first. | `[[overrides]]` in the sync config, or M5. |
 | `uri` assumes `github.com`; the locator does not record the host. | When a second host appears. |

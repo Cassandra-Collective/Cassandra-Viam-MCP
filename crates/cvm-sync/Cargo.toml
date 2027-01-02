@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
-description = "M2: internal Git source sync (hardened mirror, path policy, mapping, lease, scheduler, publisher driver, webhook gate)"
+description = "M2/M4: source sync (hardened Git mirror, arXiv and GitHub Releases collectors, lease, scheduler, publisher driver)"
 
 [[bin]]
 name = "cvm-sync"
@@ -19,6 +19,12 @@ sha2.workspace = true
 thiserror = "2"
 anyhow = "1"
 toml = "1"
+# Küçük, eşzamanlı HTTP istemcisi. Ad çözümleyici arayüzü semver kapsamında OLMADIĞI için tam sabitlenir; sıkıştırma,
+# çerez ve vekil özellikleri bilerek kapalıdır. Kök sertifikalar gömülüdür (webpki-roots), şifreleme `ring`.
+ureq = { version = "=3.6.1", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+# DTD'yi varsayılan olarak reddeden, salt okunur XML ağacı.
+roxmltree = "0.21"
 
 [dev-dependencies]
 tempfile = "3"

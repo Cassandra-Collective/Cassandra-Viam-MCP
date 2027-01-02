@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "topics": [
+    {
+      "id": "llm-architecture",
+      "title": "LLM architecture",
+      "categories": ["cs.CL", "cs.LG", "cs.AI"],
+      "keywords": ["mixture of experts", "state space model", "linear attention", "sparse attention", "attention mechanism", "positional encoding", "long context", "context window", "transformer architecture", "hybrid architecture"],
+      "exclusions": ["protein", "medical image"],
+      "release_repos": [],
+      "max_pages": 5,
+      "questions": [
+        {
+          "id": "arch-1",
+          "kind": "single",
+          "text": "Which mixture of experts language model combines linear and sparse attention?",
+          "expected_answer": "YuLan-Hybrid, a 34B-parameter MoE model with 2B activated parameters per token. Author report.",
+          "expected_work_ids": [
+            "work:arxiv/2612.43935"
+          ]
+        },
+        {
+          "id": "arch-2",
+          "kind": "internal_external",
+          "text": "Does sparse attention hurt the heads that copy earlier tokens?",
+          "expected_answer": "Hypothesis 101 expects it to. An arXiv preprint studies the same question for DeepSeek Sparse Attention; it is a discovered, unreviewed author report, not a reproduction.",
+          "expected_work_ids": [
+            "work:cassandra-synthetic/hypothesis-101",
+            "work:arxiv/2612.40731"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "training-algorithms",
+      "title": "Training algorithms",
+      "categories": ["cs.LG", "stat.ML"],
+      "keywords": ["Muon optimizer", "Adam optimizer", "second-order optimizer", "stochastic gradient descent", "stochastic gradient", "learning rate schedule", "adaptive gradient", "gradient clipping", "gradient noise", "distributed training", "low-precision training"],
+      "exclusions": ["federated"],
+      "release_repos": [],
+      "max_pages": 5,
+      "questions": [
+        {
+          "id": "train-1",
+          "kind": "single",
+          "text": "Which optimizer equalizes gradient scales to separate weak signal from minibatch noise?",
+          "expected_answer": "AdaPolar, a noise-aware polar optimizer. Author report.",
+          "expected_work_ids": [
+            "work:arxiv/2612.44591"
+          ]
+        },
+        {
+          "id": "train-2",
+          "kind": "internal_external",
+          "text": "Is the last iterate of stochastic gradient descent good enough to drop averaging?",
+          "expected_answer": "Hypothesis 102 proposes it. A preprint proves a (log t)/t anytime rate for the last iterate on strongly convex functions, which does not cover language model training.",
+          "expected_work_ids": [
+            "work:cassandra-synthetic/hypothesis-102",
+            "work:arxiv/2612.41420"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pretraining",
+      "title": "Pretraining",
+      "categories": ["cs.CL", "cs.LG"],
+      "keywords": ["pretraining data", "pretrain data", "language model pretraining", "trained from scratch", "data curation", "data mixture", "data selection", "scaling law", "subword tokenization", "continual pretraining", "synthetic pretraining"],
+      "exclusions": ["waveform"],
+      "release_repos": ["pytorch/torchtitan"],
+      "max_pages": 5,
+      "questions": [
+        {
+          "id": "pre-1",
+          "kind": "single",
+          "text": "Which PyTorch version does TorchTitan 0.5.0 align with?",
+          "expected_answer": "PyTorch 2.16, according to the maintainers' release notes.",
+          "expected_work_ids": [
+            "work:github-torchtitan/release-492847554"
+          ]
+        },
+        {
+          "id": "pre-2",
+          "kind": "internal_external",
+          "text": "When does score-based data selection behave like uniform sampling?",
+          "expected_answer": "Hypothesis 103 expects it at high temperature. A preprint says the score spread relative to the temperature decides the regime; author report.",
+          "expected_work_ids": [
+            "work:cassandra-synthetic/hypothesis-103",
+            "work:arxiv/2612.47955"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "post-training",
+      "title": "Post-training",
+      "categories": ["cs.CL", "cs.LG", "cs.AI"],
+      "keywords": ["post-training", "instruction tuning", "preference optimization", "reward model", "reinforcement learning from human feedback", "RLHF", "GRPO", "on-policy distillation", "supervised fine-tuning"],
+      "exclusions": ["post-training quantization"],
+      "release_repos": ["huggingface/trl"],
+      "max_pages": 5,
+      "questions": [
+        {
+          "id": "post-1",
+          "kind": "single",
+          "text": "Which TRL release packs samples that share a prefix into one tree for attention?",
+          "expected_answer": "TRL v1.21.0 (AsyncGRPO tree attention), according to the maintainers' release notes.",
+          "expected_work_ids": [
+            "work:github-trl/release-501984408"
+          ]
+        },
+        {
+          "id": "post-2",
+          "kind": "internal_external",
+          "text": "Do sequential post-training stages cause forgetting of earlier capabilities?",
+          "expected_answer": "Hypothesis 104 expects it. CoLES is a continual learning evaluation suite for measuring it; it does not test our setup.",
+          "expected_work_ids": [
+            "work:cassandra-synthetic/hypothesis-104",
+            "work:arxiv/2612.40958"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evaluation-and-agents",
+      "title": "Evaluation and agent harnesses",
+      "categories": ["cs.CL", "cs.AI", "cs.SE"],
+      "keywords": ["agent harness", "agent harnesses", "coding agent", "agent benchmark", "LLM evaluation", "benchmark contamination", "LLM-as-a-judge", "LLM judge", "context compaction", "agent memory"],
+      "exclusions": ["watermark"],
+      "release_repos": ["EleutherAI/lm-evaluation-harness"],
+      "max_pages": 5,
+      "questions": [
+        {
+          "id": "eval-1",
+          "kind": "single",
+          "text": "Can AI agents improve their own harnesses?",
+          "expected_answer": "RSIBench is a benchmark that asks this question; see the preprint for the authors' results.",
+          "expected_work_ids": [
+            "work:arxiv/2612.41450"
+          ]
+        },
+        {
+          "id": "eval-2",
+          "kind": "internal_external",
+          "text": "Did evaluated documents leak into the few-shot prompt of an evaluation harness?",
+          "expected_answer": "Hypothesis 105 suspects it in our harness. The lm-evaluation-harness v0.4.13 notes report such a leak and its fix; maintainer report, for their harness only.",
+          "expected_work_ids": [
+            "work:cassandra-synthetic/hypothesis-105",
+            "work:github-lm-eval/release-380029544"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-ml-data-science",
+      "title": "AI, machine learning and data science",
+      "categories": ["cs.AI", "cs.LG", "stat.ML", "cs.DB"],
+      "keywords": ["tabular data", "time series forecasting", "causal inference", "AutoML", "feature engineering", "text-to-SQL", "data cleaning", "vector database"],
+      "exclusions": ["bitcoin"],
+      "release_repos": [],
+      "max_pages": 5,
+      "questions": [
+        {
+          "id": "ds-1",
+          "kind": "single",
+          "text": "How can average treatment effects be estimated from vertically federated data?",
+          "expected_answer": "With a doubly robust framework, according to the authors of the preprint.",
+          "expected_work_ids": [
+            "work:arxiv/2612.41791"
+          ]
+        },
+        {
+          "id": "ds-2",
+          "kind": "internal_external",
+          "text": "Is retrieval by query structure better than question similarity for text-to-SQL?",
+          "expected_answer": "Hypothesis 106 expects it. Derivation-SQL argues that question similarity ignores derivation relationships between queries; unreviewed author report.",
+          "expected_work_ids": [
+            "work:cassandra-synthetic/hypothesis-106",
+            "work:arxiv/2612.46600"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# GitHub Releases kaynağı; izlenen her depo için bir dosya.
+# Kullanım:  cvm-sync run-if-due config/github-torchtitan.example.toml viam.db
+
+[source]
+id = "src:github-torchtitan"
+display_name = "TorchTitan releases"
+license = "BSD-3-Clause"  # deponun lisansı; sürüm notları saklanmadan önce incelenmelidir
+attribution = "PyTorch TorchTitan maintainers"
+
+[github_release]
+repo = "pytorch/torchtitan"
+topics_file = "watch-topics.json"   # depoyu `release_repos` içinde sayan konular atanır
+store_notes = true                  # varsayılan false: lisans incelenmeden yalnızca üst veri saklanır
+max_pages = 5
+# token_env = "CVM_GITHUB_TOKEN"    # isteğe bağlı; anahtarsız sınır saatte 60 istektir
+
+[schedule]
+poll_secs = 14400       # 4 saat

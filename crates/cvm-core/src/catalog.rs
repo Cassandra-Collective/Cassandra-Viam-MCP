@@ -1,5 +1,7 @@
 //! M0 kapı kontrolleri: izleme konusu kataloğu ve R1–R8 eşlemesi.
-//! `fixtures/m0/watch_topics.json` şimdilik PLACEHOLDER'dır; gerçek katalog ARCHITECTURE.md'den gelmelidir.
+//!
+//! İki ayrı liste vardır: `fixtures/m0/watch_topics.json` M0'ın sentetik korpusuna ait tek konudur; GERÇEK katalog
+//! (`config/watch-topics.json`, altı konu) toplayıcıların seçicilerini ve konu başına soruları taşır.
 
 use serde::Deserialize;
 
@@ -28,6 +30,149 @@ pub struct WatchTopic {
     #[serde(default)]
     pub placeholder: bool,
     pub questions: Vec<Question>,
+}
+
+/// Gerçek izleme kataloğunun bir konusu: ne aranacağı, nerede aranacağı ve neyin sorulabileceği.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CatalogTopic {
+    pub id: String,
+    pub title: String,
+    /// arXiv kategorileri (ör. `cs.CL`); en az biri tutmalıdır.
+    pub categories: Vec<String>,
+    /// Başlıkta ya da özette aranan ifadeler; en az biri tutmalıdır.
+    pub keywords: Vec<String>,
+    /// Bu ifadelerden birini içeren kayıt alınmaz.
+    #[serde(default)]
+    pub exclusions: Vec<String>,
+    /// Sürüm notları bu konuya ait sayılan depolar (`owner/repo`).
+    #[serde(default)]
+    pub release_repos: Vec<String>,
+    /// Yoklama bütçesi: bir koşuda bu konu için en çok kaç arama sayfası.
+    pub max_pages: u32,
+    pub questions: Vec<Question>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WatchCatalog {
+    pub version: u32,
+    pub topics: Vec<CatalogTopic>,
+}
+
+/// Küçük harf, harf/rakam dışı her şey tek boşluk, iki ucu boşluklu: ifade araması kelime sınırında olur.
+fn phrase_form(s: &str) -> String {
+    let mut out = String::from(" ");
+    for c in s.chars() {
+        if c.is_alphanumeric() {
+            out.extend(c.to_lowercase());
+        } else if !out.ends_with(' ') {
+            out.push(' ');
+        }
+    }
+    if !out.ends_with(' ') {
+        out.push(' ');
+    }
+    out
+}
+
+fn contains_phrase(text: &str, phrase: &str) -> bool {
+    let p = phrase_form(phrase);
+    let p = p.trim_end();
+    // Sondaki `s`: sağlayıcının araması çoğulları aynı sayar.
+    text.contains(&format!("{p} ")) || text.contains(&format!("{p}s "))
+}
+
+impl CatalogTopic {
+    /// Sağlayıcı aramasının yerel karşılığı (arama dışı gelen kayıtlar için).
+    pub fn matches(&self, title: &str, summary: &str, categories: &[String]) -> bool {
+        let text = phrase_form(&format!("{title} | {summary}"));
+        self.categories.iter().any(|c| categories.contains(c))
+            && self.keywords.iter().any(|k| contains_phrase(&text, k))
+            && !self.exclusions.iter().any(|k| contains_phrase(&text, k))
+    }
+}
+
+impl WatchCatalog {
+    pub fn from_json(text: &str) -> Result<Self, String> {
+        let c: WatchCatalog =
+            serde_json::from_str(text).map_err(|e| format!("watch catalog: {e}"))?;
+        let errs = c.check();
+        if errs.is_empty() {
+            Ok(c)
+        } else {
+            Err(format!("watch catalog: {}", errs.join("; ")))
+        }
+    }
+
+    fn check(&self) -> Vec<String> {
+        let mut errs = Vec::new();
+        if self.version != 1 {
+            errs.push(format!("unsupported version {}", self.version));
+        }
+        let word = |s: &str| {
+            !s.trim().is_empty()
+                && s.len() <= 80
+                && s.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '-'))
+        };
+        let mut ids = std::collections::BTreeSet::new();
+        for t in &self.topics {
+            let at = format!("topic `{}`", t.id);
+            if t.id.is_empty()
+                || t.id.len() > 64
+                || !t
+                    .id
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+            {
+                errs.push(format!("{at}: id must be lowercase letters, digits and -"));
+            }
+            if !ids.insert(&t.id) {
+                errs.push(format!("{at}: duplicate id"));
+            }
+            if t.title.trim().is_empty() {
+                errs.push(format!("{at}: empty title"));
+            }
+            if t.categories.is_empty()
+                || !t.categories.iter().all(|c| {
+                    c.split('.').count() <= 2
+                        && c.split('.').all(|p| {
+                            !p.is_empty() && p.chars().all(|c| c.is_ascii_alphabetic() || c == '-')
+                        })
+                })
+            {
+                errs.push(format!("{at}: needs arXiv categories such as cs.CL"));
+            }
+            // İfadeler sorguya tırnak içinde yazılır: tırnak ya da işleç içeremezler.
+            if !(1..=24).contains(&t.keywords.len()) || !t.keywords.iter().all(|k| word(k)) {
+                errs.push(format!(
+                    "{at}: needs 1-24 keywords made of ASCII letters, digits, spaces and -"
+                ));
+            }
+            if t.exclusions.len() > 24 || !t.exclusions.iter().all(|k| word(k)) {
+                errs.push(format!("{at}: invalid exclusions"));
+            }
+            if !(1..=20).contains(&t.max_pages) {
+                errs.push(format!("{at}: max_pages must be 1-20"));
+            }
+            if t.release_repos.iter().any(|r| r.split('/').count() != 2) {
+                errs.push(format!("{at}: release_repos must be owner/repo"));
+            }
+        }
+        let as_m0: Vec<WatchTopic> = self
+            .topics
+            .iter()
+            .map(|t| WatchTopic {
+                id: t.id.clone(),
+                title: t.title.clone(),
+                placeholder: false,
+                questions: t.questions.clone(),
+            })
+            .collect();
+        errs.extend(check_watch_topics(&as_m0));
+        errs
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]

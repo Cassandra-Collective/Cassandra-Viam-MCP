@@ -1,4 +1,4 @@
-//! Senkronizasyon CLI'ı.
+//! Senkronizasyon CLI'ı. Yapılandırma `[git]`, `[arxiv]` ya da `[github_release]` bölümü taşır.
 //!
 //!   cvm-sync run-once   <config.toml> <db>                 bir koşu, zamanlamaya bakmadan
 //!   cvm-sync run-if-due <config.toml> <db>                 yalnızca zamanı geldiyse (ya da istek varsa)
@@ -17,7 +17,7 @@ use cvm_core::search::Scope;
 use cvm_store::{Reader, Writer};
 use cvm_sync::schedule::{self, Due};
 use cvm_sync::time::{Clock, SystemClock};
-use cvm_sync::{RunStatus, SyncConfig, SyncEngine, SyncReport};
+use cvm_sync::{Engine, RunStatus, SourceConfig, SyncReport};
 
 fn usage() -> ExitCode {
     eprintln!(
@@ -59,6 +59,12 @@ fn print_report(rep: &SyncReport) {
         "files:       {} in scope, {} skipped | works: {} mapped, {} new revisions, {} locations updated, {} retired",
         rep.files_in_scope, rep.skipped, rep.works_mapped, rep.revisions_added, rep.locations_updated, rep.works_retired
     );
+    if rep.requests > 0 {
+        println!(
+            "external:    {} http requests | {} withdrawn at the source, {} topic assignments",
+            rep.requests, rep.works_withdrawn, rep.topics_assigned
+        );
+    }
     for w in &rep.warnings {
         println!("warning:     {w}");
     }
@@ -87,12 +93,12 @@ fn exit_for(rep: &SyncReport) -> ExitCode {
     }
 }
 
-fn status(cfg: &SyncConfig, db: &Path) -> anyhow::Result<ExitCode> {
+fn status(cfg: &SourceConfig, db: &Path) -> anyhow::Result<ExitCode> {
     let reader = Reader::open(db)?;
-    let id = cfg.source_id()?;
+    let id = cfg.source().source_id()?;
     let stats = reader.sync_stats(&id)?;
     let now = SystemClock.now();
-    let scope = match cfg.visibility()? {
+    let scope = match cfg.source().visibility()? {
         Visibility::Shared => Scope::SharedOnly,
         Visibility::Project(p) => Scope::Project(p),
     };
@@ -104,10 +110,10 @@ fn status(cfg: &SyncConfig, db: &Path) -> anyhow::Result<ExitCode> {
     );
     println!("consecutive failures: {}", stats.consecutive_failures);
     println!(
-        "last good commit:     {}",
+        "last good cursor:     {}",
         stats.last_succeeded_cursor.as_deref().unwrap_or("none")
     );
-    match schedule::due(&cfg.schedule, &id, &stats, &now, false)? {
+    match schedule::due(cfg.schedule(), &id, &stats, &now, false)? {
         Due::Yes(reason) => println!("next run:             due now ({reason:?})"),
         Due::No { next_at } => println!("next run:             {next_at}"),
     }
@@ -117,6 +123,16 @@ fn status(cfg: &SyncConfig, db: &Path) -> anyhow::Result<ExitCode> {
             c.freshness,
             c.last_successful_refresh.as_deref().unwrap_or("never")
         );
+    }
+    for t in reader.topic_coverage(&scope)? {
+        if t.source_id == id {
+            println!(
+                "topic:                {} {} (covered to: {})",
+                t.topic,
+                if t.complete { "complete" } else { "PARTIAL" },
+                t.covered_to.as_deref().unwrap_or("never")
+            );
+        }
     }
     match reader.current_publication()? {
         Some(p) => println!(
@@ -133,11 +149,11 @@ fn run() -> anyhow::Result<ExitCode> {
     let (Some(cmd), Some(cfg_path), Some(db)) = (args.first(), args.get(1), args.get(2)) else {
         return Ok(usage());
     };
-    let cfg = SyncConfig::load(Path::new(cfg_path))?;
+    let cfg = SourceConfig::load(Path::new(cfg_path))?;
     if cmd == "status" {
         return status(&cfg, Path::new(db));
     }
-    let engine = SyncEngine::new(cfg, Arc::new(SystemClock), holder())?;
+    let engine = Engine::new(cfg, Arc::new(SystemClock), holder())?;
     match cmd.as_str() {
         "run-once" => {
             let mut w = Writer::open(db)?;

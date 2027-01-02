@@ -1,0 +1,46 @@
+{
+  "releases": [
+    {
+      "id": 380029544,
+      "tag_name": "v0.4.13",
+      "target_commitish": "main",
+      "name": "v0.4.13",
+      "draft": false,
+      "immutable": false,
+      "prerelease": false,
+      "created_at": "2026-08-31T20:41:20Z",
+      "updated_at": "2026-08-31T20:42:30Z",
+      "published_at": "2026-08-31T20:42:30Z",
+      "html_url": "https://github.com/EleutherAI/lm-evaluation-harness/releases/tag/v0.4.13",
+      "body": "## v0.4.13 Release Notes\r\n\r\nA fix-focused release. The main fixes are for few-shot leakage, a multiple-choice filter bug, and group stderr, alongside two new ONNX backends and eight new benchmark suites. Also updated most configs for datasets>=4, which accounts for much of the diff by volume.\r\n\r\n## Highlights\r\n\r\n### Bug Fixes\r\n\r\nFixes that may shift previously reported numbers:\r\n\r\n* **Eval documents leaked into few-shot prompts.** The sampler could draw the document under test into its own demonstrations in #3978, and `gen_prefix` was resolved against the eval doc rather than the few-shot doc — splicing the evaluated question into every shot for RULER `niah_single_1`, `humaneval_instruct`, and `humaneval_64_instruct` in #3979\r\n* **`MultiChoiceRegexFilter` prefix-shadowing.** Regex alternation is leftmost-wins, so a choice that prefixed a longer choice (`\"Guilty\"` vs `\"Guilty of Romance\"`) matched inside it and scored correct answers as wrong — visible on BBH `movie_recommendation` in #3884\r\n* **Group stderr with `weight_by_size: false`.** Groups reported the size-weighted pooled stderr even when the point estimate was an unweighted mean, giving error bars up to ~3x too narrow. Only unequal-sized subtasks change in #3882\r\n* **`minerva_math` answer normalization.** `sqrt` shorthand no longer corrupts indexed roots (#4037), the thousands-separator strip no longer fuses digit tuple"
+    },
+    {
+      "id": 286207142,
+      "tag_name": "v0.4.11",
+      "target_commitish": "main",
+      "name": "v0.4.11",
+      "draft": false,
+      "immutable": false,
+      "prerelease": false,
+      "created_at": "2026-02-13T19:15:21Z",
+      "updated_at": "2026-02-13T20:21:47Z",
+      "published_at": "2026-02-13T20:21:47Z",
+      "html_url": "https://github.com/EleutherAI/lm-evaluation-harness/releases/tag/v0.4.11",
+      "body": "## v0.4.11 Release Notes\r\n\r\nMinor release. Stay tuned for bigger changes next release.\r\n\r\n### New Platform Support\r\n\r\n* **Windows ML Backend** — Native Windows ML inference support in #3470, #3564, #3565\r\n\r\n### New Benchmarks & Tasks\r\n\r\n* **BEAR** knowledge probe in #3496\r\n\r\n### Task Version Changes\r\n\r\n> The following tasks have updated versions. Results from a previous task versions may not be directly comparable. See the linked PRs or individual task READMEs for changelogs.\r\n\r\n`afrobench_belebele` (all variants): 2 → 3 in #3551\r\n`evalita_llm`: 0.0 → 0.1 in #3551\r\n`include` (all 90 language variants): 0.0 → 0.1 in #3551\r\n`mgsm_direct` (all 11 language variants): 3.0 → 4.0 in #3574\r\n\r\n### Fixes & Improvements\r\n\r\n* Fixed **SQuAD v2** evaluation in #3535\r\n* Fixed **MasakhaNEWS** tasks — replaced non-existent `headline_text` field with `headline` in #3567\r\n* Fixed incorrect task configs in #3552\r\n* Replaced `eval()` with `ast.literal_eval` in task configs for safer parsing in #3577\r\n* Fixed **SGLang** duplicate registration error in #3543\r\n* Restored **`hf_transfer`** import check in #3563\r\n* Fixed `modify_gen_kwargs` call in **vLLM VLMs** in #3573\r\n* Refactored **vLLM** `gen_kwargs` normalization inline to `modify_gen_kwargs`; fixed cached `gen_kwargs` mutation in #3582\r\n* Fixed README for task-listing CLI command in #3545\r\n* Updated dependencies in #3546\r\n\r\n## New Contributors\r\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "v0.4.13",
+      "commit": {
+        "sha": "ddd67220430a2470529f25fd5c05a576ca1057a0"
+      }
+    },
+    {
+      "name": "v0.4.11",
+      "commit": {
+        "sha": "27988a293647d5853e48edea291640b4af54740c"
+      }
+    }
+  ]
+}

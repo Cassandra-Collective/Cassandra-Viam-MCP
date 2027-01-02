@@ -10,7 +10,7 @@ use cvm_core::search::{best_line, token_list, Scope};
 use cvm_core::validate::{validate, validate_citation};
 use cvm_store::{
     validate_utc, Filter, PublicationInfo, Reader, SourceInfo, SourceKind, StoredRevision,
-    SyncOutcome, VisibilityFilter,
+    SyncOutcome, TopicCoverage, VisibilityFilter, WorkState,
 };
 
 use crate::cursor::{fingerprint, Cursor};
@@ -122,6 +122,10 @@ impl Service {
             req.project.as_deref(),
             req.scope,
         )?;
+        let (consulted, topic_warnings) = match req.topic.as_deref() {
+            Some(t) => narrow_to_topic(&s.reader.topic_coverage(&self.scope)?, consulted, t)?,
+            None => (consulted, vec![]),
+        };
         let filter = Filter {
             kinds: {
                 let mut kinds = Vec::new();
@@ -139,6 +143,7 @@ impl Service {
                 ScopeFilter::Shared => VisibilityFilter::Shared,
                 ScopeFilter::Project => VisibilityFilter::Project,
             }),
+            topic: req.topic.clone(),
         };
         // Kapsam da özetin içindedir: başka bir kapsam için üretilmiş cursor burada kullanılamaz.
         let print = fingerprint(&(
@@ -147,6 +152,7 @@ impl Service {
             &req.source_id,
             &req.project,
             req.scope,
+            &req.topic,
             as_of,
             format!("{:?}", self.scope),
         ))?;
@@ -160,6 +166,7 @@ impl Service {
         }
 
         let mut warnings = self.warnings();
+        warnings.extend(topic_warnings);
         let current = s.reader.current_publication()?;
         let publication = match &cursor {
             Some(c) => Some(
@@ -219,6 +226,7 @@ impl Service {
             let (line, snippet) = excerpt(&rev.content, &set);
             results.push(SearchResult {
                 citations: vec![s.cite(&rev, Some(line))?],
+                topics: s.reader.topics_of(publication.id, &rev.work_id)?,
                 work_id: rev.work_id,
                 kind: rev.kind,
                 title: rev.title,
@@ -386,6 +394,23 @@ impl Service {
             revisions.truncate(MAX_REVISIONS);
         }
 
+        let withdrawal = match publication_status {
+            PublicationStatus::Withdrawn => s
+                .reader
+                .work_status_at(&work, &reference.created_at)?
+                .filter(|w| w.state == WorkState::Withdrawn)
+                .map(|w| Withdrawal {
+                    observed_at: w.observed_at,
+                    version: w.provider_version,
+                    reason: w.reason,
+                }),
+            _ => None,
+        };
+        if withdrawal.is_some() {
+            warnings.push(
+                "the item was withdrawn at its source; do not use it as current evidence".into(),
+            );
+        }
         let citation = s.cite(&rev, None)?;
         let content_truncated = rev.content.chars().count() > MAX_CONTENT_CHARS;
         Ok(ItemResponse {
@@ -405,6 +430,8 @@ impl Service {
                 publication_status,
                 review_state: rev.review_state,
                 version: rev.version_label,
+                topics: s.reader.topics_of(publication.id, &work)?,
+                withdrawal,
                 citation,
                 content: if content_truncated {
                     rev.content.chars().take(MAX_CONTENT_CHARS).collect()
@@ -442,6 +469,7 @@ impl Service {
                 (vec![], vec![])
             }
         };
+        let topics = s.reader.topic_coverage(&self.scope)?;
         let mut sources = Vec::new();
         for i in &selected {
             let published = published
@@ -449,6 +477,11 @@ impl Service {
                 .find(|p| p.source_id == i.source_id)
                 .cloned();
             warnings.extend(source_warnings(i, published.as_ref()));
+            let topics: Vec<&TopicCoverage> = topics
+                .iter()
+                .filter(|t| t.source_id == i.source_id)
+                .collect();
+            warnings.extend(topics.iter().filter_map(|t| topic_warning(t)));
             sources.push(SourceStatus {
                 source_id: i.source_id.clone(),
                 display_name: i.display_name.clone(),
@@ -477,6 +510,16 @@ impl Service {
                     .map(|(_, kind, n)| KindCount {
                         kind: *kind,
                         items: *n,
+                    })
+                    .collect(),
+                topics: topics
+                    .into_iter()
+                    .map(|t| TopicStatus {
+                        topic: t.topic.clone(),
+                        title: t.title.clone(),
+                        complete: t.complete,
+                        covered_to: t.covered_to.clone(),
+                        checked_at: t.checked_at.clone(),
                     })
                     .collect(),
                 published,
@@ -785,6 +828,60 @@ fn select_sources<'a>(
         ));
     }
     Ok(out)
+}
+
+/// Konuyu izleyen kaynaklar. Konusu olmayan kaynak (iç belgeler) sessizce değil, uyarıyla dışarıda kalır: "sonuç yok"
+/// onlar için bir şey söylemez.
+fn narrow_to_topic<'a>(
+    topics: &[TopicCoverage],
+    consulted: Vec<&'a SourceInfo>,
+    topic: &str,
+) -> Result<(Vec<&'a SourceInfo>, Vec<String>)> {
+    bounded(topic)?;
+    let of = |i: &SourceInfo| {
+        topics
+            .iter()
+            .find(|t| t.source_id == i.source_id && t.topic == topic)
+    };
+    let (kept, left): (Vec<&SourceInfo>, Vec<&SourceInfo>) =
+        consulted.into_iter().partition(|i| of(i).is_some());
+    if kept.is_empty() {
+        let mut known: Vec<&str> = topics.iter().map(|t| t.topic.as_str()).collect();
+        known.dedup();
+        return Err(QueryError::new(
+            ErrorCode::NotFound,
+            if known.is_empty() {
+                "no source you can read collects watch topics; omit topic".to_owned()
+            } else {
+                format!(
+                    "no selected source collects that topic; known topics: {}",
+                    known.join(", ")
+                )
+            },
+        ));
+    }
+    let mut warnings: Vec<String> = kept.iter().filter_map(|i| topic_warning(of(i)?)).collect();
+    if !left.is_empty() {
+        warnings.push(format!(
+            "topic was set, so these sources were not searched: {}",
+            left.iter()
+                .map(|i| i.source_id.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
+    }
+    Ok((kept, warnings))
+}
+
+fn topic_warning(t: &TopicCoverage) -> Option<String> {
+    (!t.complete).then(|| {
+        format!(
+            "topic {} is only partly checked in {} (complete up to {}); items may be missing",
+            t.topic,
+            t.source_id,
+            t.covered_to.as_deref().unwrap_or("no point yet")
+        )
+    })
 }
 
 fn live_coverage(i: &SourceInfo) -> SourceCoverage {
