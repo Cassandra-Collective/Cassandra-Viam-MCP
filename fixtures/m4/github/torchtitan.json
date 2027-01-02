@@ -1,0 +1,46 @@
+{
+  "releases": [
+    {
+      "id": 492847554,
+      "tag_name": "v0.5.0",
+      "target_commitish": "release/0.5",
+      "name": "v0.5.0",
+      "draft": false,
+      "immutable": false,
+      "prerelease": false,
+      "created_at": "2026-12-22T12:39:18Z",
+      "updated_at": "2026-12-22T12:58:45Z",
+      "published_at": "2026-12-22T12:58:45Z",
+      "html_url": "https://github.com/pytorch/torchtitan/releases/tag/v0.5.0",
+      "body": "# TorchTitan 0.5.0\r\n\r\nTorchTitan 0.5.0 aligns with PyTorch 2.16 and is validated with:\r\n\r\n| Component | Version |\r\n| --- | --- |\r\n| Python | 3.11, 3.12 |\r\n| PyTorch | 2.16.0 (CUDA 13.2 wheels) |\r\n| torchvision | 0.29.2 |\r\n| TorchAO | nightly (MXFP8 and NVFP4 paths) |\r\n\r\nThese highlights cover changes since 0.4.0.\r\n\r\n## New model implementations\r\n\r\n- **Qwen3.8-Flash-Next:** Adds the 125B-A6B model with row-sharded per-layer embeddings (PLE), sparse attention with static-shape block selection, FSDP, expert, tensor and sequence parallelism, and an accelerator-graph test. ([#6046](https://github.com/pytorch/torchtitan/pull/6046), [#6047](https://github.com/pytorch/torchtitan/pull/6047), [#6052](https://github.com/pytorch/torchtitan/pull/6052), [#6053](https://github.com/pytorch/torchtitan/pull/6053), [#6054](https://github.com/pytorch/torchtitan/pull/6054))\r\n- **Kimi K3.1 Pro:** Adds Kimi K3.1 Pro with Gated DSA. Kimi K3 also gains full-scale MXFP8 recipes and runs Dist-MoE through its pipeline stages, including SiTU-GLU experts. ([#6007](https://github.com/pytorch/torchtitan/pull/6007), [#5793](https://github.com/pytorch/torchtitan/pull/5793), [#6049](https://github.com/pytorch/torchtitan/pull/6049), [#5684](https://github.com/pytorch/torchtitan/pull/5684))\r\n- **DeepSeek V4:** Adds pipeline parallelism for the decoder and DistMuon support. DeepSeek V3 and V4 now share one MTP deco"
+    },
+    {
+      "id": 288910656,
+      "tag_name": "v0.2.2",
+      "target_commitish": "main",
+      "name": "v0.2.2",
+      "draft": false,
+      "immutable": false,
+      "prerelease": true,
+      "created_at": "2026-02-20T22:42:41Z",
+      "updated_at": "2026-02-20T22:47:00Z",
+      "published_at": "2026-02-20T22:47:00Z",
+      "html_url": "https://github.com/pytorch/torchtitan/releases/tag/v0.2.2",
+      "body": "## Dependency\r\nPyTorch Version: `torch-2.12.0.dev20260220+cu126`\r\nTorchAO Version: `torchao-0.17.0.dev20260220+cu126`\r\n\r\n## What's changed \r\n## 🚀 Features\r\n\r\n- [CP] Refactor Context Parallel to use new PyTorch CP APIs (#2144)\r\n- [CP] Enable FlexCP for llama3 (#2145)\r\n- [Compiler Toolkit] Add option for full inductor (#2150)\r\n- Add docs to explain `COMM_MODE` (#2162)\r\n- Disable dynamo LRU cache when AC is enabled (#2204)\r\n- feat(gpt-oss): add YaRN RoPE extensions with mscale for extended context (#2216)\r\n- [ROCm] Support mxfp8 on gfx950 (#2222)\r\n- Enable memory snapshot for generic devices (#2228)\r\n- GQA without kv repeats (#2259)\r\n- [rl] GQA attention enablement in torchtitan vllm wrapper (#2299)\r\n- Add peak flops for NVIDIA H20 GPUs (#2307)\r\n- Add missing `job_config.maybe_log()` calls (#2308)\r\n- [DeepEP] Implement shared_experts overlap with deepep.combine() (#2310)\r\n- Separate out training for fault tolerance (#2311)\r\n- Torchtitan changes to integrate into Verl (#2333)\r\n- Maintain same LR schedule for early stop debug runs (#2340)\r\n- [Compiler Toolkit] Separate process groups for FSDP AG/RS comm overlap (#2368)\r\n- [AC] Set `preserve_rng_state=True` as default for activation checkpointing (#2380)\r\n\r\n## 🧠 Model\r\n\r\n- Add attention scaling to varlen for Qwen3 (#2178)\r\n- Make get TP mesh optional in Llama4 parallelize (#2185)\r\n- [GPT-OSS] Graduate from experiments to main (#220"
+    }
+  ],
+  "tags": [
+    {
+      "name": "v0.5.0",
+      "commit": {
+        "sha": "cfd0d6e12a137fd36175b5fa3a69d240705894da"
+      }
+    },
+    {
+      "name": "v0.2.2",
+      "commit": {
+        "sha": "73a0e6979dd10b6b1904098eb3c8f62c18ab87ce"
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# arXiv kaynağı. Kullanım:  cvm-sync run-if-due config/arxiv.example.toml viam.db
+# Bütün arXiv süreçleri AYNI veritabanını kullanmalıdır: istekler arası bekleme orada paylaşılır.
+
+[source]
+id = "src:arxiv"
+display_name = "arXiv (metadata and abstracts)"
+license = "CC0-1.0 (metadata); papers keep their own licence"
+attribution = "arXiv and the listed authors. Thank you to arXiv for use of its open access interoperability."
+
+[arxiv]
+topics_file = "watch-topics.json"   # bu dosyanın klasörüne göre
+# topics = ["evaluation-and-agents"] # yalnızca bazı konular
+initial_days = 7        # ilk taramada geriye bakılan gün
+overlap_hours = 120     # makaleler gönderimden günler sonra görünür olabilir
+page_size = 200         # sayfa sayısı sınırı konu başına katalogdadır (max_pages)
+reconcile_hours = 24    # OAI-PMH mutabakatı: kaçan sürümler ve geri çekilmeler
+store_abstract = true
+store_authors = true
+
+[schedule]
+poll_secs = 43200       # 12 saat

@@ -35,7 +35,7 @@ impl CassandraServer {
 
     #[tool(
         description = "Search the published Cassandra knowledge snapshot for hypotheses, experiment stages, \
-                       decisions (ADRs) and notes. Every result cites an immutable revision and an exact \
+                       decisions (ADRs), notes, arXiv papers and release notes. Every result cites an immutable revision and an exact \
                        location. Check status and warnings before concluding that evidence does not exist. \
                        Use next_cursor for more results and get_item to read a result in full.",
         output_schema = schema_for_output::<SearchResponse>(),

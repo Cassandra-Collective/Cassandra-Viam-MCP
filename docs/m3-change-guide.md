@@ -168,7 +168,7 @@ and deletes the database. Windows hides this; on Linux the test fails. Keep the 
 - In the real repository, a question about hypothesis 027 returns ADR 0019, which mentions it, first and the hypothesis second.
   Ranking quality is M6.
 - 28 sections share the name "Stage 58". A mention of that number links to all of them, marked `ambiguous`.
-- There is no `topic` filter; records get topics in M4.
+- There was no `topic` filter in M3; M4 added it.
 - Scope is not a security boundary yet (M7). Do not serve private project data from a shared server.
 
 Full list: [`m3-developer-guide.md`](m3-developer-guide.md), section 5.

@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/eMX36v7SZRo7bQ6twOTlhRzNXrU</id>
+  <title>arXiv Query (recorded, trimmed)</title>
+  <updated>2027-01-01T23:59:04Z</updated>
+  
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>3</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2612.40318v1</id>
+    <title>Data-Centric Reward Model Debiasing via Annotation Auditing</title>
+    <updated>2026-12-24T05:05:31Z</updated>
+    <link href="https://arxiv.org/abs/2612.40318v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.40318v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Reinforcement learning from human feedback relies on reward models trained on annotated responses to capture preferences, but the annotations may systematically overemphasize superficial attributes such as response length or formatting. Such biases can propagate into learned rewards and contribute to reward hacking. While multi-aspect feedback offers finer-grained supervision and has been shown to improve reward-model robustness, it does not by itself eliminate biases in the annotation process. We further exploit the structure of multi-aspect feedback to audit annotation faithfulness using \textbf{Annotation Predictive Contrast} (AP-Contrast), the reduction in label prediction loss achieved by conditioning on the evaluation rubric. We calibrate and convert these contrasts into normalized weights for reward-model training. Extensive experiments show that reweighting weakens associations between learned rewards and multiple superficial response attributes, with aspect-dependent reductions that suggest sensitivity to the evaluation criterion. The resulting reward models also show improved robustness to misleading response cues while maintaining or improving general judging accuracy.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-24T05:05:31Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Lijinghua Zhang</name>
+    </author>
+    <author>
+      <name>Sixing Lu</name>
+    </author>
+    <author>
+      <name>Ge Li</name>
+    </author>
+    <author>
+      <name>Tian Xie</name>
+    </author>
+    <author>
+      <name>Hengrui Cai</name>
+    </author>
+    <author>
+      <name>Rui Song</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.40580v1</id>
+    <title>Do Soft Prompts Reduce Capability Interference in Multi-Teacher On-Policy Distillation?</title>
+    <updated>2026-12-24T08:37:19Z</updated>
+    <link href="https://arxiv.org/abs/2612.40580v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.40580v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A student that learns less can also forget less. How can we tell whether a shared soft prompt protects existing skills when several teachers supervise the same student? We study multi-teacher on-policy distillation into one prompt on a frozen language model. At a common policy and on identical prefixes, we restrict the prompt and weight update kernels to logit gradients that sum to zero at each prefix. If both restricted quadratic forms are nonzero, the two updates agree on the sign of first-order transfer for every full-support teacher pair if and only if the forms are positive scalar multiples. Otherwise, either update can exhibit positive transfer while the other exhibits interference. With shared randomness and updates driven only by pooled reverse-KL gradients at sampled prefixes, we construct teacher pairs that produce identical training paths yet opposite signs of pairwise transfer. An exact finite-step identity determines when a joint update increases either teacher's loss. In a three-context example, both updates correct the same source error. The weight update breaks one of two correct target answers. The prompt update can break neither or both. We propose measuring regressions at matched acquisition and reporting unreachable gains. Whether shared prompts reduce interference in trained language models remains open.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-24T08:37:19Z</published>
+    <arxiv:comment>15 pages, 2 figures, 3 numbered tables. Theoretical analysis, analytical examples and a proposed evaluation protocol. No language-model training results</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Rui Su</name>
+      <arxiv:affiliation>Alibaba</arxiv:affiliation>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.40958v1</id>
+    <title>CoLES: A Continual Learning Evaluation Suite for Forgetting and Plasticity in LLM Post-Training</title>
+    <updated>2026-12-24T13:17:20Z</updated>
+    <link href="https://arxiv.org/abs/2612.40958v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.40958v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large language models (LLMs) must continually acquire new capabilities during post-training without eroding prior ones. However, current continual learning benchmarks often rely on limited training data and narrow task formulations, leaving the post-training dynamics of complex capabilities poorly understood. To bridge this gap, we introduce \textbf{CoLES}, a continual learning evaluation suite spanning six heterogeneous tasks with 520K curated training examples. Building on CoLES, we investigate forgetting and plasticity across four LLMs, evaluating both classical continual learning methods and modern post-training paradigms. Our experiments yield four main findings: (i) shared LoRA learns less and forgets more than full fine-tuning; (ii) sequential full fine-tuning can yield positive backward transfer and outperform joint training by 1.31 points on Qwen3-4B; (iii) \emph{format hijacking} can mask retained capabilities, causing apparent forgetting without knowledge loss; and (iv) our proposed update-free, length-normalized gradient-based metric for task-specific plasticity exhibits an overall negative correlation with task performance.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-24T13:17:20Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Peng Mi</name>
+    </author>
+    <author>
+      <name>Zhaoqing Wang</name>
+    </author>
+    <author>
+      <name>Enneng Yang</name>
+    </author>
+    <author>
+      <name>Li Shen</name>
+    </author>
+    <author>
+      <name>Tongliang Liu</name>
+    </author>
+  </entry>
+</feed>

@@ -13,7 +13,7 @@ use crate::model::*;
 use crate::{db, enum_str, validate_utc, Result, StoreError};
 
 pub struct Writer {
-    conn: Connection,
+    pub(crate) conn: Connection,
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -622,16 +622,15 @@ impl Writer {
             let same_cursor = match from {
                 None => true,
                 Some(f) => {
-                    let recorded: Option<String> = tx
+                    let recorded: Option<(Option<String>, Option<bool>)> = tx
                         .query_row(
-                            "SELECT cursor FROM publication_source
+                            "SELECT cursor, complete FROM publication_source
                              WHERE publication_id = ?1 AND source_id = ?2",
                             params![prev_id, f.source_id.as_str()],
-                            |r| r.get(0),
+                            |r| Ok((r.get(0)?, r.get(1)?)),
                         )
-                        .optional()?
-                        .flatten();
-                    recorded == f.cursor
+                        .optional()?;
+                    recorded.is_some_and(|(c, done)| c == f.cursor && done == Some(f.complete))
                 }
             };
             if before == members && *prev_mark == req.watermark && same_cursor {

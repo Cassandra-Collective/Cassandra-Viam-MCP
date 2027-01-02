@@ -1,0 +1,46 @@
+{
+  "releases": [
+    {
+      "id": 501984408,
+      "tag_name": "v1.21.0",
+      "target_commitish": "main",
+      "name": "v1.21.0",
+      "draft": false,
+      "immutable": false,
+      "prerelease": false,
+      "created_at": "2026-12-29T06:46:42Z",
+      "updated_at": "2026-12-29T07:05:45Z",
+      "published_at": "2026-12-29T07:03:57Z",
+      "html_url": "https://github.com/huggingface/trl/releases/tag/v1.21.0",
+      "body": "<img width=\"1672\" height=\"941\" alt=\"trl-1 21\" src=\"https://github.com/user-attachments/assets/251cb3b2-c6cd-45b0-86f8-51f64f0ef15f\" />\r\n\r\n## Features\r\n\r\n### 🌳 Tree attention at half the time and memory\r\n\r\nAsyncGRPO packs the samples that share a prefix into one tree. Attention now reads each sample's path through the tree once, instead of once per segment. The more often a tree forks, the more this saves: agent rollouts gain the most when the chat template drops earlier reasoning, because every turn then starts a new branch.\r\n\r\n| Attention, 16k-token row, B300 | Before this change | After |\r\n|---|---|---|\r\n| Agent rollout, 127 turns: forward + backward | 48.8 ms | **25.3 ms** |\r\n| Agent rollout, 127 turns: peak memory | 22.8 GiB | **11.8 GiB** |\r\n\r\nTrees that only share a prompt cost the same as before. in https://github.com/huggingface/trl/pull/9230\r\n\r\n### 🔁 vLLM weight sync under checkpoint names\r\n\r\ntransformers 5 converts some checkpoints when it loads them: it renames modules and fuses or reshapes weights. TRL sent the weights to vLLM as transformers holds them, so models such as Gemma 3 failed at the first weight sync. The online trainers now send every weight **under its checkpoint name and layout**, in server, colocate and async modes.\r\n\r\n* Send weights to vLLM under their checkpoint names and layout, in https://github.com/huggingface/trl/pull/8931\r\n* Do the same in As"
+    },
+    {
+      "id": 451656784,
+      "tag_name": "v1.18.2",
+      "target_commitish": "main",
+      "name": "v1.18.2",
+      "draft": false,
+      "immutable": false,
+      "prerelease": false,
+      "created_at": "2026-11-19T17:03:03Z",
+      "updated_at": "2026-11-19T17:05:22Z",
+      "published_at": "2026-11-19T17:05:22Z",
+      "html_url": "https://github.com/huggingface/trl/releases/tag/v1.18.2",
+      "body": "## What's Changed\n\n* Fix BEMACallback when some parameters are frozen in https://github.com/huggingface/trl/pull/8455\n* Recognize the Muse Glimmer chat template revision that states the JSON response format in https://github.com/huggingface/trl/pull/8467\n\n**Full Changelog**: https://github.com/huggingface/trl/compare/v1.18.1...v1.18.2\n"
+    }
+  ],
+  "tags": [
+    {
+      "name": "v1.21.0",
+      "commit": {
+        "sha": "171320ec51fdebcd7bf205765246d85cd7cd0567"
+      }
+    },
+    {
+      "name": "v1.18.2",
+      "commit": {
+        "sha": "c7caa02b6e162034d5736939cab49ebda4b4a080"
+      }
+    }
+  ]
+}

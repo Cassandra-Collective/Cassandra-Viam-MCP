@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/Ao042g771G3AdQDkpeopD8HW1Ds</id>
+  <title>arXiv Query (recorded, trimmed)</title>
+  <updated>2027-01-01T23:58:51Z</updated>
+  
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>3</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2612.40324v1</id>
+    <title>SIEVE: Estimate-Aware Clustering in the Query-Induced Space for Sparse Attention</title>
+    <updated>2026-12-24T05:13:39Z</updated>
+    <link href="https://arxiv.org/abs/2612.40324v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.40324v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Sparse attention uses only a small part of the KV cache at each decoding step, while cluster-based indices rank and estimate groups of keys through their centroids. Existing methods cluster keys by angular similarity, even though attention depends on the inner products between keys and decoding queries. Keys that are close in angle can therefore induce very different logits, causing important keys to be diluted in both retrieval and estimation. We introduce SIEVE, which clusters keys in the score space induced by the query distribution. Its objective minimizes residual logit error under a robust query-induced metric and places additional weight on keys that are likely to become important retrieval targets. We show that this objective controls the errors of the attention estimate and the probability that important keys are not retrieved. On long-context benchmarks, SIEVE outperforms training-free sparse-attention baselines at equal budget and remains close to full attention while using only a small fraction of the KV cache. On long-reasoning benchmarks, it shows no significant difference from full attention in mean accuracy and retains more multi-sample coverage than the sparse baselines. Code is available at \url{https://github.com/nguyenngocbaocmt02/SIEVE}.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.DB" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-24T05:13:39Z</published>
+    <arxiv:comment>40 pages, ICLR 2027 accepted paper</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Bao Nguyen</name>
+    </author>
+    <author>
+      <name>Dimitris Tsaras</name>
+    </author>
+    <author>
+      <name>Hieu Trung Nguyen</name>
+    </author>
+    <author>
+      <name>Ruifeng She</name>
+    </author>
+    <author>
+      <name>Xiaojin Fu</name>
+    </author>
+    <author>
+      <name>Mingxuan Yuan</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.40731v1</id>
+    <title>Does Sparse Attention Fail the Heads That Copy?</title>
+    <updated>2026-12-24T10:29:06Z</updated>
+    <link href="https://arxiv.org/abs/2612.40731v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.40731v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Sparse attention makes long inputs cheaper by letting each token read only a small number of earlier tokens. DeepSeek Sparse Attention (DSA), used in recent large open models, chooses these tokens with a small network, the indexer, trained to mimic the model's full attention. All attention heads in a layer then read the same chosen tokens. However, a few heads do specialised jobs, such as induction heads, which copy a pattern seen earlier in the text. Tokens chosen to suit all heads together can miss the ones these heads need, and perplexity, the usual check, cannot detect this. We propose a test that compares the indexer's choices with the best possible choices, and measures how much accuracy is lost to the small budget, to sharing one set across heads, and to imperfect mimicry. On DSA indexers trained on Qwen3 models following DeepSeek's first training stage, sharing and imperfect mimicry each cost a copying task 20--30 points when many planted look-alike sequences compete for the budget, while perplexity barely changes. The loss comes from a small group of copying heads whose needed tokens the indexer misses. Letting only these heads add a few dozen of their own tokens to the shared set improves accuracy by 13 points over spending the same extra reads on a larger shared set.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-24T10:29:06Z</published>
+    <arxiv:comment>13 pages, 4 figures, 2 tables</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Rivujit Das</name>
+    </author>
+    <author>
+      <name>Srirupa Datta</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.43935v1</id>
+    <title>YuLan-Hybrid: A MoE Language Model with Hybrid Linear and Sparse Attention</title>
+    <updated>2026-12-27T20:20:23Z</updated>
+    <link href="https://arxiv.org/abs/2612.43935v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.43935v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Pre-training large language models (LLMs) remains computationally demanding, posing significant barriers to research groups with limited access to large-scale computing infrastructure. In this report, we present YuLan-Hybrid, a 34B-parameter Mixture-of-Experts (MoE) language model with 2B activated parameters per token, developed under constrained computational resources. YuLan-Hybrid integrates linear and sparse attention mechanisms to improve the computational efficiency of long-context modeling and supports context lengths of up to 512K tokens. To reduce computational costs, we progressively transform our previously developed 2.42B-parameter dense model, YuLan-Mini, into the target hybrid architecture through three major stages: linear attention conversion, MoE upcycling, and sparse attention conversion, involving approximately 1T additional training tokens in total. Throughout this process, despite severe computational constraints, we systematically explore architectural variants, data curation strategies, and training optimizations, while developing and optimizing our training infrastructure across both GPUs and NPUs. Extensive evaluations of both the base and instructed models show that YuLan-Hybrid is competitive on selected mathematical and coding benchmarks and achieves strong results on the evaluated agentic benchmarks. Related resources will be released at https://github.com/RUCAIBox/YuLan-Hybrid.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-27T20:20:23Z</published>
+    <arxiv:comment>49 pages</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name> YuLan Hybrid Team</name>
+    </author>
+  </entry>
+</feed>

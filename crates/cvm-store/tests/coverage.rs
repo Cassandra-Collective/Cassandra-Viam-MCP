@@ -132,7 +132,7 @@ fn a_v3_database_with_publications_upgrades_without_inventing_coverage() {
     drop(conn);
 
     let applied = migrate(&mut Connection::open(&old.path).unwrap()).unwrap();
-    assert_eq!(applied, [4]);
+    assert_eq!(applied, [4, 5]);
     let mut w = Writer::open(&old.path).unwrap();
     w.rebuild_fts().unwrap();
     let r = Reader::open(&old.path).unwrap();

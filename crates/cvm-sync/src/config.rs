@@ -123,23 +123,33 @@ pub struct IdOverride {
     pub work_slug: String,
 }
 
-impl SyncConfig {
-    pub fn from_toml(text: &str) -> Result<Self> {
-        let cfg: SyncConfig = toml::from_str(text).map_err(|e| SyncError::Config(e.to_string()))?;
-        cfg.validate()?;
-        Ok(cfg)
+impl ScheduleConfig {
+    pub(crate) fn validate(&self) -> Result<()> {
+        let bad = |m: String| Err(SyncError::Config(m));
+        let s = self;
+        if s.poll_secs < 60 {
+            return bad("schedule.poll_secs must be at least 60".into());
+        }
+        if s.jitter_percent > 50 {
+            return bad("schedule.jitter_percent must be at most 50".into());
+        }
+        if s.backoff_base_secs == 0 || s.backoff_cap_secs < s.backoff_base_secs {
+            return bad("schedule.backoff_cap_secs must be >= backoff_base_secs > 0".into());
+        }
+        if s.lease_ttl_secs < 60 {
+            return bad("schedule.lease_ttl_secs must be at least 60".into());
+        }
+        Ok(())
     }
+}
 
-    pub fn load(path: &std::path::Path) -> Result<Self> {
-        Self::from_toml(&std::fs::read_to_string(path)?)
-    }
-
+impl SourceSection {
     pub fn source_id(&self) -> Result<SourceId> {
-        SourceId::parse(&self.source.id).map_err(|e| SyncError::Config(format!("source.id: {e}")))
+        SourceId::parse(&self.id).map_err(|e| SyncError::Config(format!("source.id: {e}")))
     }
 
     pub fn visibility(&self) -> Result<Visibility> {
-        match (self.source.scope.as_str(), &self.source.project) {
+        match (self.scope.as_str(), &self.project) {
             ("shared", None) => Ok(Visibility::Shared),
             ("project", Some(p)) if !p.is_empty() => Ok(Visibility::Project(p.clone())),
             ("shared", Some(_)) => Err(SyncError::Config(
@@ -152,6 +162,26 @@ impl SyncConfig {
                 "source.scope must be shared or project (got {other})"
             ))),
         }
+    }
+}
+
+impl SyncConfig {
+    pub fn from_toml(text: &str) -> Result<Self> {
+        let cfg: SyncConfig = toml::from_str(text).map_err(|e| SyncError::Config(e.to_string()))?;
+        cfg.validate()?;
+        Ok(cfg)
+    }
+
+    pub fn load(path: &std::path::Path) -> Result<Self> {
+        Self::from_toml(&std::fs::read_to_string(path)?)
+    }
+
+    pub fn source_id(&self) -> Result<SourceId> {
+        self.source.source_id()
+    }
+
+    pub fn visibility(&self) -> Result<Visibility> {
+        self.source.visibility()
     }
 
     /// Getirme adresi: `remote_env` doluysa ortamdan okunur.
@@ -194,19 +224,7 @@ impl SyncConfig {
         if self.git.max_files == 0 {
             return bad("git.max_files must be positive".into());
         }
-        let s = &self.schedule;
-        if s.poll_secs < 60 {
-            return bad("schedule.poll_secs must be at least 60".into());
-        }
-        if s.jitter_percent > 50 {
-            return bad("schedule.jitter_percent must be at most 50".into());
-        }
-        if s.backoff_base_secs == 0 || s.backoff_cap_secs < s.backoff_base_secs {
-            return bad("schedule.backoff_cap_secs must be >= backoff_base_secs > 0".into());
-        }
-        if s.lease_ttl_secs < 60 {
-            return bad("schedule.lease_ttl_secs must be at least 60".into());
-        }
+        self.schedule.validate()?;
         if self.policy.rules.is_empty() {
             return bad("policy needs at least one rule".into());
         }

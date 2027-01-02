@@ -5,20 +5,17 @@ use std::sync::Arc;
 
 use cvm_core::envelope::{Locator, SourceDates};
 use cvm_core::ids::{RevisionId, WorkId};
-use cvm_store::{
-    AddOutcome, NewRevision, NewSource, PublishRequest, PublishingSource, SourceKind, SyncFinish,
-    SyncOutcome, Writer,
-};
+use cvm_store::{AddOutcome, NewRevision, SourceKind, Writer};
 
 use sha2::Digest;
 
 use crate::config::SyncConfig;
 use crate::git::GitMirror;
 use crate::mapping::map_files;
+use crate::pipeline::{Done, Run, RunResult, Runner, Staged};
 use crate::scan::{scan_commit, Rejection};
-use crate::schedule::{self, Due};
-use crate::time::{add_secs, format_epoch, Clock};
-use crate::{Result, SyncError};
+use crate::time::{format_epoch, Clock};
+use crate::Result;
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum RunStatus {
@@ -52,36 +49,17 @@ pub struct SyncReport {
     pub unmapped: Vec<String>,
     pub excluded: Vec<String>,
     pub history_rewritten: bool,
-}
-
-enum RunError {
-    Fail(String),
-    LeaseLost,
-}
-
-impl From<SyncError> for RunError {
-    fn from(e: SyncError) -> Self {
-        RunError::Fail(e.to_string())
-    }
-}
-impl From<cvm_store::StoreError> for RunError {
-    fn from(e: cvm_store::StoreError) -> Self {
-        RunError::Fail(e.to_string())
-    }
-}
-
-struct Done {
-    cursor: Option<String>,
-    partial: bool,
+    /// Dış kaynaklar: gönderilen HTTP isteği sayısı.
+    pub requests: usize,
+    /// Dış kaynaklar: sağlayıcıda geri çekildiği DOĞRULANAN work sayısı.
+    pub works_withdrawn: usize,
+    pub topics_assigned: usize,
 }
 
 pub struct SyncEngine {
     cfg: SyncConfig,
-    source_id: cvm_core::ids::SourceId,
     mirror: GitMirror,
-    clock: Arc<dyn Clock>,
-    holder: String,
-    before_publish: Option<Box<dyn Fn() + Send + Sync>>,
+    runner: Runner,
 }
 
 /// Aynı yer mi? (yol, bölüm, satır aralığı). Commit burada KARŞILAŞTIRILMAZ: commit'in hâlâ erişilebilir olup
@@ -108,45 +86,82 @@ fn same_place(a: &Locator, b: &Locator) -> bool {
     }
 }
 
-fn cap(mut s: String, max: usize) -> String {
-    if s.len() > max {
-        let mut cut = max;
-        while !s.is_char_boundary(cut) {
-            cut -= 1;
+impl SyncReport {
+    pub(crate) fn notes(&self) -> String {
+        let mut lines = Vec::new();
+        if let Some(c) = &self.commit {
+            lines.push(format!("commit {c}"));
         }
-        s.truncate(cut);
-        s.push_str("\n… (truncated)");
+        for w in &self.warnings {
+            lines.push(format!("warning: {w}"));
+        }
+        for r in &self.rejections {
+            lines.push(format!("rejected {}: {}", r.path, r.reason));
+        }
+        if !self.unmapped.is_empty() {
+            let shown: Vec<&str> = self.unmapped.iter().take(10).map(String::as_str).collect();
+            lines.push(format!(
+                "unmapped ({}): {}",
+                self.unmapped.len(),
+                shown.join(", ")
+            ));
+        }
+        if !self.excluded.is_empty() {
+            let shown: Vec<&str> = self.excluded.iter().take(10).map(String::as_str).collect();
+            lines.push(format!(
+                "excluded by rule ({}): {}",
+                self.excluded.len(),
+                shown.join(", ")
+            ));
+        }
+        if self.works_withdrawn > 0 {
+            lines.push(format!("withdrawn at the source: {}", self.works_withdrawn));
+        }
+        if self.requests > 0 {
+            lines.push(format!("http requests: {}", self.requests));
+        }
+        if self.skipped > 0 {
+            lines.push(format!("skipped {} out-of-scope paths", self.skipped));
+        }
+        lines.join("\n")
     }
-    s
 }
 
 impl SyncEngine {
     pub fn new(cfg: SyncConfig, clock: Arc<dyn Clock>, holder: impl Into<String>) -> Result<Self> {
-        let source_id = cfg.source_id()?;
         let mirror = GitMirror::new(
             cfg.git.mirror_dir.clone(),
             cfg.remote_url()?,
             cfg.git.command_timeout_secs,
         );
-        Ok(Self {
-            cfg,
-            source_id,
-            mirror,
+        let runner = Runner {
+            source_id: cfg.source_id()?,
+            kind: SourceKind::Git,
+            display_name: cfg.source.display_name.clone(),
+            license: cfg.source.license.clone(),
+            attribution: cfg.source.attribution.clone(),
+            visibility: cfg.visibility()?,
+            schedule: cfg.schedule.clone(),
             clock,
             holder: holder.into(),
             before_publish: None,
+        };
+        Ok(Self {
+            cfg,
+            mirror,
+            runner,
         })
     }
 
     /// Yalnızca testler: kira doğrulamasından hemen önce çalışır (kira kaybı senaryosu için).
     #[doc(hidden)]
     pub fn with_before_publish_hook(mut self, f: impl Fn() + Send + Sync + 'static) -> Self {
-        self.before_publish = Some(Box::new(f));
+        self.runner.before_publish = Some(Box::new(f));
         self
     }
 
     pub fn source_id(&self) -> &cvm_core::ids::SourceId {
-        &self.source_id
+        &self.runner.source_id
     }
 
     pub fn config(&self) -> &SyncConfig {
@@ -155,87 +170,19 @@ impl SyncEngine {
 
     /// Zamanı geldiyse (ya da bekleyen istek varsa) bir koşu yapar; değilse `None`.
     pub fn run_if_due(&self, w: &mut Writer) -> Result<Option<SyncReport>> {
-        let stats = w.sync_stats(&self.source_id)?;
-        let pending = w.has_sync_request(&self.source_id)?;
-        match schedule::due(
-            &self.cfg.schedule,
-            &self.source_id,
-            &stats,
-            &self.clock.now(),
-            pending,
-        )? {
-            Due::No { .. } => Ok(None),
-            Due::Yes(_) => Ok(Some(self.run_inner(w, pending)?)),
+        match self.runner.due(w)? {
+            None => Ok(None),
+            Some(requested) => self
+                .runner
+                .run(w, requested, |w, run, rep| self.execute(w, run, rep))
+                .map(Some),
         }
     }
 
     /// Zamanlamaya bakmadan bir koşu yapar.
     pub fn run_once(&self, w: &mut Writer) -> Result<SyncReport> {
-        self.run_inner(w, false)
-    }
-
-    fn run_inner(&self, w: &mut Writer, consume_request: bool) -> Result<SyncReport> {
-        let now = self.clock.now();
-        w.upsert_source(&NewSource {
-            id: self.source_id.clone(),
-            display_name: self.cfg.source.display_name.clone(),
-            kind: SourceKind::Git,
-            license: self.cfg.source.license.clone(),
-            attribution: self.cfg.source.attribution.clone(),
-            visibility: self.cfg.visibility()?,
-            stale_after_secs: SourceKind::Git.default_stale_after_secs(),
-            created_at: now.clone(),
-        })?;
-
-        let ttl = self.cfg.schedule.lease_ttl_secs as i64;
-        if !w.acquire_lease(&self.source_id, &self.holder, &now, &add_secs(&now, ttl)?)? {
-            return Ok(SyncReport {
-                status: RunStatus::LeaseHeld,
-                ..Default::default()
-            });
-        }
-        if consume_request {
-            w.take_sync_request(&self.source_id)?;
-        }
-        let run_id = w.start_sync_run(&self.source_id, &now)?;
-        let mut rep = SyncReport {
-            run_id: Some(run_id),
-            ..Default::default()
-        };
-
-        let result = self.execute(w, run_id, &now, &mut rep);
-        let (outcome, cursor, error) = match result {
-            Ok(Done { cursor, partial }) => {
-                if partial {
-                    rep.status = RunStatus::Partial;
-                    (SyncOutcome::Partial, None, None)
-                } else {
-                    (SyncOutcome::Succeeded, cursor, None)
-                }
-            }
-            Err(e) => {
-                let msg = match e {
-                    RunError::Fail(m) => m,
-                    RunError::LeaseLost => {
-                        "lease lost before publish; another worker owns this source".into()
-                    }
-                };
-                rep.status = RunStatus::Failed(msg.clone());
-                (SyncOutcome::Failed, None, Some(msg))
-            }
-        };
-        let finish = SyncFinish {
-            outcome,
-            finished_at: self.clock.now(),
-            staging_cursor: cursor,
-            items_seen: rep.files_in_scope as u32,
-            items_admitted: rep.works_mapped as u32,
-            error,
-            notes: Some(cap(self.notes(&rep), 8000)).filter(|n| !n.is_empty()),
-        };
-        w.finish_sync_run(run_id, &finish)?;
-        let _ = w.release_lease(&self.source_id, &self.holder);
-        Ok(rep)
+        self.runner
+            .run(w, false, |w, run, rep| self.execute(w, run, rep))
     }
 
     /// Aynı commit'ten farklı sonuç çıkarabilecek her ayarın özeti. Biçim değişirse (ör. yeni alan) tek sonucu
@@ -252,53 +199,15 @@ impl SyncEngine {
             .collect()
     }
 
-    fn notes(&self, rep: &SyncReport) -> String {
-        let mut lines = Vec::new();
-        if let Some(c) = &rep.commit {
-            lines.push(format!("commit {c}"));
-        }
-        for w in &rep.warnings {
-            lines.push(format!("warning: {w}"));
-        }
-        for r in &rep.rejections {
-            lines.push(format!("rejected {}: {}", r.path, r.reason));
-        }
-        if !rep.unmapped.is_empty() {
-            let shown: Vec<&str> = rep.unmapped.iter().take(10).map(String::as_str).collect();
-            lines.push(format!(
-                "unmapped ({}): {}",
-                rep.unmapped.len(),
-                shown.join(", ")
-            ));
-        }
-        if !rep.excluded.is_empty() {
-            let shown: Vec<&str> = rep.excluded.iter().take(10).map(String::as_str).collect();
-            lines.push(format!(
-                "excluded by rule ({}): {}",
-                rep.excluded.len(),
-                shown.join(", ")
-            ));
-        }
-        if rep.skipped > 0 {
-            lines.push(format!("skipped {} out-of-scope paths", rep.skipped));
-        }
-        lines.join("\n")
-    }
-
-    fn execute(
-        &self,
-        w: &mut Writer,
-        run_id: i64,
-        now: &str,
-        rep: &mut SyncReport,
-    ) -> std::result::Result<Done, RunError> {
+    fn execute(&self, w: &mut Writer, run: &Run<'_>, rep: &mut SyncReport) -> RunResult<Done> {
+        let (source, run_id, now) = (&self.runner.source_id, run.id, run.now.as_str());
         let git_ref = self.cfg.git.git_ref.as_str();
 
         self.mirror.fetch(git_ref)?;
         let commit = self.mirror.resolve(git_ref)?;
         rep.commit = Some(commit.clone());
 
-        let stats = w.sync_stats(&self.source_id)?;
+        let stats = w.sync_stats(source)?;
         let digest = self.config_digest();
         w.set_sync_run_config(run_id, &digest)?;
         // Kısa yol yalnızca hem commit hem de eşleme/politika aynıysa geçerlidir.
@@ -340,17 +249,15 @@ impl SyncEngine {
             ));
         }
 
-        let mapped = map_files(&self.cfg, self.source_id.slug(), &scan.files);
+        let mapped = map_files(&self.cfg, source.slug(), &scan.files);
         rep.warnings.extend(mapped.warnings.iter().cloned());
         rep.unmapped = mapped.unmapped.clone();
         rep.excluded = mapped.excluded.clone();
         rep.works_mapped = mapped.works.len();
 
         // ---- hazırlama (staging): revision ve konumlar ----
-        let current: BTreeMap<WorkId, RevisionId> = w
-            .current_members_of_source(&self.source_id)?
-            .into_iter()
-            .collect();
+        let current: BTreeMap<WorkId, RevisionId> =
+            w.current_members_of_source(source)?.into_iter().collect();
         let mut set: Vec<(WorkId, RevisionId)> = Vec::new();
         let mut seen: BTreeSet<WorkId> = BTreeSet::new();
         // Bir konumdaki commit yeni commit'in atası (ya da kendisi) mı? Commit başına BİR kez sorulur.
@@ -377,7 +284,7 @@ impl SyncEngine {
                     let outcome = w.add_revision(&NewRevision {
                         revision_id: rev.clone(),
                         work_id: m.work.clone(),
-                        source_id: self.source_id.clone(),
+                        source_id: source.clone(),
                         kind: m.kind,
                         sync_run_id: Some(run_id),
                         version_label: Some(commit.clone()),
@@ -432,55 +339,19 @@ impl SyncEngine {
 
         // Önceki bir koşu konumları kaydedip yayımlayamamış olabilir (kira kaybı, çökme): o konumlar
         // `same_place` ile "değişmemiş" görünür ama okuyucular hâlâ eski yolu görür.
-        let pending = rep.locations_updated > 0 || w.has_unpublished_locations(&self.source_id)?;
-        if set.is_empty() && retire.is_empty() && !pending {
-            rep.status = RunStatus::NoChange;
-            return Ok(Done {
-                cursor: Some(commit),
-                partial,
-            });
-        }
-
-        // ---- yayın ----
-        if let Some(hook) = &self.before_publish {
-            hook();
-        }
-        let t = self.clock.now();
-        if !w.renew_lease(
-            &self.source_id,
-            &self.holder,
-            &t,
-            &add_secs(&t, self.cfg.schedule.lease_ttl_secs as i64)?,
-        )? {
-            return Err(RunError::LeaseLost);
-        }
+        let pending = rep.locations_updated > 0 || w.has_unpublished_locations(source)?;
         let short: String = commit.chars().take(12).collect();
-        // Yayın zamanı koşunun BAŞI değil, yayın anıdır: bu koşu sürerken başka bir kaynak yayımlamış olabilir ve
-        // yayın zamanları geriye gidemez. Watermark da (bütün kaynaklar için ortak) aynı nedenle geriye çekilmez.
-        let watermark = match w.current_watermark()? {
-            Some(current) if current.as_str() > now => current,
-            _ => now.to_owned(),
-        };
-        let pid = w.publish_from(
-            &PublishRequest {
-                created_at: t,
-                watermark,
-                note: Some(format!("git {short} {git_ref}")),
+        run.publish(
+            w,
+            rep,
+            Staged {
                 set,
                 retire,
+                other_changes: pending,
+                partial,
+                note: format!("git {short} {git_ref}"),
+                cursor: commit,
             },
-            Some(&PublishingSource {
-                source_id: self.source_id.clone(),
-                cursor: Some(commit.clone()),
-                observed_at: now.to_owned(),
-                complete: !partial,
-            }),
-        )?;
-        rep.publication = Some(pid);
-        rep.status = RunStatus::Published;
-        Ok(Done {
-            cursor: Some(commit),
-            partial,
-        })
+        )
     }
 }

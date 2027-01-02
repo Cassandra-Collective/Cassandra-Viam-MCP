@@ -1,0 +1,245 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/WKwhEpMysBdUHYB709Zz0Kj3LFY</id>
+  <title>arXiv Query (recorded, trimmed)</title>
+  <updated>2027-01-01T23:59:09Z</updated>
+  
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>3</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2612.40707v1</id>
+    <title>BenchSage: Building Executable Agent Benchmarks from Plain-Language Requests</title>
+    <updated>2026-12-24T10:04:44Z</updated>
+    <link href="https://arxiv.org/abs/2612.40707v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.40707v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Evaluating AI agents requires testing how they act in real environments, which are costly to build and verify by hand. Existing automated methods either generate static question--answer sets or rely on agents to design and check tasks from scratch, which often yields unreliable tests. We introduce BenchSage, an autonomous pipeline that turns a plain-language request into a verified agent benchmark. BenchSage distills 1167 existing benchmark papers and repositories across 15 domains into 269 reusable skills. It pairs this library with a four-role pipeline where independent agents review the plan before construction and verify the finished tasks through execution. We evaluate $14$ solver models across $30$ benchmarks constructed for Coding and Scientific Discovery. Baseline methods produce easy tasks where most models score above 81% and ranking reliability drops near zero. BenchSage instead achieves the highest task discrimination, split-half reliability, and LLM-judged validity. Inspecting solver trajectories on the BenchSage benchmarks further reveals where agents fail. On Coding, agents often stop as soon as existing tests pass, so their changes fail on edge cases or break existing functionality. On Scientific Discovery, scripts run cleanly, yet agents fail silently when they skip data cleaning or state conclusions that contradict their own output. We hope BenchSage makes it practical to build reliable benchmarks on demand and identify where agents fall short as they move into new domains.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-24T10:04:44Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Yixuan Tang</name>
+    </author>
+    <author>
+      <name>Yi Yang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.41429v1</id>
+    <title>Auditing LLM-as-a-Judge Biases in Decision Models</title>
+    <updated>2026-12-24T18:55:20Z</updated>
+    <link href="https://arxiv.org/abs/2612.41429v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.41429v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Recent decision models, or System One models, are LLMs trained to judge, which return each option's probability directly. Systems act when a probability crosses a threshold, so a cue that moves it changes the outcome. Generative LLM judges favor an answer for its position, a majority, an authority, or self-authorship; decision models are trained from such LLMs, their backbones. Do they carry these biases, and how does training change them? We audit 20 decision models for seven biases, comparing 19 open-weight models with their backbones. For six, we read an option's probability before and after one detail changes; for backbone preference, models judge blind pairs from their backbone and an unrelated model. Tests, requests, and judgments are available as DECIBEL. Overall, decision models favor the first open-ended answer, follow authority statements, and prefer their backbone's answers; on financial questions, an authority backing the wrong option lowers accuracy from 79% to 53%. Training shrinks every cue's effect, with open-ended answer order and authority keeping the largest share; the more a backbone prefers its own answers, the more its models do. Models from one backbone vary widely, so each needs its own audit, especially for answer order and authority, before its probabilities drive decisions.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-24T18:55:20Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Wanqiong Deng</name>
+    </author>
+    <author>
+      <name>Zixiang Xu</name>
+    </author>
+    <author>
+      <name>Yue Zhao</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.41450v1</id>
+    <title>RSIBench: Can AI Agents Improve Their Own Harnesses?</title>
+    <updated>2026-12-24T18:59:37Z</updated>
+    <link href="https://arxiv.org/abs/2612.41450v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.41450v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Recursive self-improvement (RSI) rests on a simple loop: an AI system improves itself, and each updated version repeats the process. As agent harnesses increasingly shape how language models use context, tools, and feedback, evolving those harnesses offers a plausible near-term way to realize this loop. But can today's agents improve their own harnesses? Do these gains generalize to unseen tasks? Which harness changes help? To answer these questions, we introduce RSIBench, a benchmark that tests whether agents can improve their own harnesses. At each round, an agent uses task trajectories to revise its open-source Pi harness, while the model weights remain fixed. If a harness revision improves performance on training tasks, it replaces the current harness. The agent then uses the revised harness to solve tasks and propose the next revision. Unlike most prior work, we evaluate the final harness on held-out tasks. We evaluate seven models on 100 tasks across Terminal, Environment Learning, Software Engineering, and Science. We define RSI lift as the final harness's held-out score minus the initial harness's held-out score. Claude Opus 5 achieves an RSI lift of +8.33 percentage points (pp) across all held-out tasks. However, for GPT-5.5, the overall gain is small (+0.55 pp) and uneven: it improves on Science training tasks but loses 8.33 pp on held-out tasks, and cross-domain transfer varies across source-target pairs, underscoring the importance of evaluating RSI on held-out tasks. Overall, RSIBench provides an empirical testbed for a concrete step toward RSI: whether a model can revise its own harness under an inherited loop and generalize those gains to unseen tasks. Code and data are available on the project page: https://rsigym.org/</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-24T18:59:37Z</published>
+    <arxiv:comment>Project page: https://rsigym.org/</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Yuxuan Zhang</name>
+    </author>
+    <author>
+      <name>Haoxiang Cao</name>
+    </author>
+    <author>
+      <name>Weicheng Gu</name>
+    </author>
+    <author>
+      <name>Weichu Xie</name>
+    </author>
+    <author>
+      <name>Hao Zhang</name>
+    </author>
+    <author>
+      <name>Yiwen Xie</name>
+    </author>
+    <author>
+      <name>Zhishang Xiang</name>
+    </author>
+    <author>
+      <name>Junwen Miao</name>
+    </author>
+    <author>
+      <name>Dingjie Song</name>
+    </author>
+    <author>
+      <name>Zining Huang</name>
+    </author>
+    <author>
+      <name>Liya Zhu</name>
+    </author>
+    <author>
+      <name>Jiarong Liang</name>
+    </author>
+    <author>
+      <name>Cong Wei</name>
+    </author>
+    <author>
+      <name>Rui-Jie Zhu</name>
+    </author>
+    <author>
+      <name>Ruoxi Ning</name>
+    </author>
+    <author>
+      <name>Haohang Huang</name>
+    </author>
+    <author>
+      <name>Xuan Lu</name>
+    </author>
+    <author>
+      <name>Wenlong Deng</name>
+    </author>
+    <author>
+      <name>Jingzhe Ding</name>
+    </author>
+    <author>
+      <name>Yifu Luo</name>
+    </author>
+    <author>
+      <name>Zehao Jin</name>
+    </author>
+    <author>
+      <name>Zelin Zhao</name>
+    </author>
+    <author>
+      <name>Hao Yu</name>
+    </author>
+    <author>
+      <name>Shukai Liu</name>
+    </author>
+    <author>
+      <name>Siwei Wu</name>
+    </author>
+    <author>
+      <name>Zhiheng Lyu</name>
+    </author>
+    <author>
+      <name>Jiajun Shi</name>
+    </author>
+    <author>
+      <name>Yu Wang</name>
+    </author>
+    <author>
+      <name>Yueyang Wang</name>
+    </author>
+    <author>
+      <name>Yuxuan Wu</name>
+    </author>
+    <author>
+      <name>Jingyuan Zhang</name>
+    </author>
+    <author>
+      <name>Han Zhou</name>
+    </author>
+    <author>
+      <name>Penghui Du</name>
+    </author>
+    <author>
+      <name>Xingwei Qu</name>
+    </author>
+    <author>
+      <name>Haodong Duan</name>
+    </author>
+    <author>
+      <name>Ziyang Wu</name>
+    </author>
+    <author>
+      <name>Cheng Luo</name>
+    </author>
+    <author>
+      <name>Jun Feng</name>
+    </author>
+    <author>
+      <name>Yuyu Zhang</name>
+    </author>
+    <author>
+      <name>Mohan Zhang</name>
+    </author>
+    <author>
+      <name>Xiaoyu Shen</name>
+    </author>
+    <author>
+      <name>Yaxin Du</name>
+    </author>
+    <author>
+      <name>Chengyi Yang</name>
+    </author>
+    <author>
+      <name>Zhiling Yan</name>
+    </author>
+    <author>
+      <name>Yuwen Li</name>
+    </author>
+    <author>
+      <name>Haotian Luo</name>
+    </author>
+    <author>
+      <name>Xian Wu</name>
+    </author>
+    <author>
+      <name>Jiajun Wu</name>
+    </author>
+    <author>
+      <name>Shaoyong Li</name>
+    </author>
+    <author>
+      <name>Yipeng Zhu</name>
+    </author>
+    <author>
+      <name>Zhengkang Guo</name>
+    </author>
+    <author>
+      <name>Tuney Zheng</name>
+    </author>
+    <author>
+      <name>Jian Yang</name>
+    </author>
+    <author>
+      <name>Yuhao Wu</name>
+    </author>
+    <author>
+      <name>Chenghua Lin</name>
+    </author>
+    <author>
+      <name>Ge Zhang</name>
+    </author>
+    <author>
+      <name>Dongfu Jiang</name>
+    </author>
+    <author>
+      <name>Ping Nie</name>
+    </author>
+    <author>
+      <name>Rui Meng</name>
+    </author>
+    <author>
+      <name>Wenhu Chen</name>
+    </author>
+    <author>
+      <name>Shen Yan</name>
+    </author>
+    <author>
+      <name>Kelsey R. Allen</name>
+    </author>
+  </entry>
+</feed>

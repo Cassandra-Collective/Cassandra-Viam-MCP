@@ -1,18 +1,19 @@
-# Uygulama durumu — M0 + M1 + M2 + M3
+# Uygulama durumu — M0 + M1 + M2 + M3 + M4
 
-Milestone Planı'nın **M0 (Uyumluluk ve sözleşmeler)**, **M1 (Depolama ve sürüm modeli)**, **M2 (İç Git senkronizasyonu ve yayımlama)** ve **M3 (İlk MCP dikey dilimi)** kısımları.
+Milestone Planı'nın **M0 (Uyumluluk ve sözleşmeler)**, **M1 (Depolama ve sürüm modeli)**, **M2 (İç Git senkronizasyonu ve yayımlama)**, **M3 (İlk MCP dikey dilimi)** ve **M4 (Dış kaynaklar)** kısımları.
 
 * M0 çıkış kriteri: *sabitlenmiş tek bir Rust MCP süreci, bir fixture sorgusunu şemaya uygun atıfla yanıtlıyor.*
 * M1 çıkış kriteri: *fixture verisiyle revision ekleme, yayımlama ve FTS yeniden inşası testleri geçiyor.*
 * M2 çıkış kriteri: *idempotent fetch/yayın, replay, silme ve başarısız yayın testleri geçiyor; önceki snapshot okunabilir kalıyor.*
 * M3 çıkış kriteri: *R1 ve R3 Cassandra fixture'larında geçiyor; pilot mühendis bir hipotezi ve sonucunu sabit bir commit'ten atıflarıyla alabiliyor.*
+* M4 çıkış kriteri: *replay, örtüşen pencere, düzenlenmiş sürüm, sürümlü preprint ve geri çekilme aynı alım yolundan geçiyor; kısmi, bayat ve erişilemez durumlar doğru bildiriliyor.*
 
-> **Durum:** `cargo test --workspace --locked` → **214 test geçiyor** (+3 bilinçli `#[ignore]`: iki ağ testi ve M7'ye kadar açık
-> kapsam boşluğu). `cargo fmt --check` ve `cargo clippy` uyarısız (Rust 1.89.0, Windows 11). İki ağ testi gerçek Cassandra
-> deposuyla elle çalıştırıldı: 144 work, 144/144 atıf ve 1028 bağlantının kanıt satırı aynı commit'te çözüldü.
-> **Doğrulanmayanlar:** gerçek Codex / Claude / Gemini istemcileriyle denenmedi; M3 değişiklikleri Linux'ta çalıştırılmadı
+> **Durum:** `cargo test --workspace --locked` → **293 test geçiyor** (+5 bilinçli `#[ignore]`: dört ağ testi ve M7'ye kadar açık
+> kapsam boşluğu). `cargo fmt --check` ve `cargo clippy -D warnings` temiz (Rust 1.89.0, Windows 11). Dört ağ testi de elle
+> çalıştırıldı ve geçti (gerçek Cassandra deposu, arXiv, GitHub). Altı konunun tamamı gerçek arXiv'den 10 istekle tarandı: 466 makale.
+> **Doğrulanmayanlar:** gerçek Codex / Claude / Gemini istemcileriyle denenmedi; M4 Linux'ta çalıştırılmadı
 > (Unix'e özgü hook ve symlink testleri Windows'ta derlenmez, CI'da koşar).
-> Ayrıntılar: [`m1-developer-guide.md`](m1-developer-guide.md), [`m2-developer-guide.md`](m2-developer-guide.md), [`m3-developer-guide.md`](m3-developer-guide.md), [`m3-change-guide.md`](m3-change-guide.md), [`joint-tests.md`](joint-tests.md).
+> Ayrıntılar: [`m1-developer-guide.md`](m1-developer-guide.md), [`m2-developer-guide.md`](m2-developer-guide.md), [`m3-developer-guide.md`](m3-developer-guide.md), [`m3-change-guide.md`](m3-change-guide.md), [`m4-developer-guide.md`](m4-developer-guide.md), [`joint-tests.md`](joint-tests.md).
 > **Açık karar kaydı:** [`decisions/0001-fts-ranking-and-scope-isolation.md`](decisions/0001-fts-ranking-and-scope-isolation.md).
 
 ## Yapı
@@ -33,18 +34,25 @@ crates/cvm-query  M3: araçların SDK'dan bağımsız mantığı (arama, kayıt 
   rank.rs         Yayının görünür üyelerinden hesaplanan sıralama
   links.rs        Metindeki atıflardan kayıtlar arası bağlantılar
 crates/cvm-store  M1: SQLite depo (migration'lar, değişmez revision, yayın, FTS5) + bakım CLI'ı
-  migrations/     0001 çekirdek tablolar · 0002 FTS5 projeksiyonu · 0003 kira, sync isteği, revision konumları · 0004 yayın başına kaynak kapsamı
+  migrations/     0001 çekirdek tablolar · 0002 FTS5 projeksiyonu · 0003 kira, sync isteği, revision konumları · 0004 yayın başına kaynak kapsamı · 0005 dış kaynaklar
   writer.rs       Tek yazıcı: kaynak, sync run, revision, review, publish, rebuild_fts, verify
   reader.rs       Salt okunur okuyucu: kapsamlı arama, as_of, geçmiş, kaynak kapsaması
   serving.rs      Yayına bağlı, kapsam süzgeçli okumalar (M3)
+  external.rs     Konular, geri çekilme olayları, toplayıcı durumu, sağlayıcı kapısı (M4)
   import.rs       M0 fixture korpusunu gerçek ingestion yolundan depoya aktarır
 crates/cvm-sync   M2: iç Git senkronizasyonu (sertleştirilmiş mirror, yol politikası, eşleme, kira, zamanlayıcı, webhook kapısı, CLI)
   ingest.rs       Tek koşu: kira → fetch → tara → eşle → hazırla → yayımla → kaydet
   mapping.rs      Dosya → work: numaralı dosyalar, tek dosya, başlık bölümleri; çakışmada betimleyici kimlik
   git.rs          `git` CLI sarmalayıcısı: bare mirror, çalışma ağacı yok, hook/submodule kapalı
-crates/cvm-e2e    ORTAK testler: M0 sözleşmesi × M1 depo × M2 senkronizasyon × M3 sorgu (üretim kodu yok; bkz. docs/joint-tests.md)
-config/           cassandra.example.toml (gerçek depo için hazır yapılandırma)
+  pipeline.rs     Bütün kaynakların ortak koşusu: kira, kayıt, yayın (M4)
+  http.rs         Dışarı çıkan tek kapı: izinli adresler, sınırlar, bekleme (M4)
+  arxiv/          Atom araması + OAI-PMH mutabakatı (M4)
+  releases.rs     GitHub Releases toplayıcısı (M4)
+  external.rs     Dış kaynak yapılandırması ve motoru (M4)
+crates/cvm-e2e    ORTAK testler: M0 sözleşmesi × M1 depo × M2 senkronizasyon × M3 sorgu × M4 dış kaynaklar (üretim kodu yok; bkz. docs/joint-tests.md)
+config/           cassandra.example.toml (gerçek depo için hazır yapılandırma), arxiv / github-* örnekleri, watch-topics.json (altı izleme konusu)
 fixtures/m0       corpus.json, path_policy.json, watch_topics.json, requirements.json
+fixtures/m4       kaydedilmiş arXiv ve GitHub üst verisi + sentetik iç belgeler (haklar: README.md)
 scripts           rehash_corpus.py (fixture revision ID'lerini yeniden hesaplar)
 ```
 
@@ -86,7 +94,7 @@ cargo run -p cvm-store -- search         viam.db "context compaction" [--project
 | Onboarding commit envanteri, allowlist, atıf eşlemesi | Veri + kurallar: `path_policy.json`, `policy.rs`. Gerçek repo envanteri **elle** |
 | Sentetik fixture'lar | `corpus.json`: dahili zincir (Hypothesis 027 → Stage 62 → ADR 0019), v1→v2 preprint, proje-özel not |
 | v1 zarf, ID kuralları, lisans politikası | Zarf + ID: kodda. Lisans politikası: kaynak başına `license` / `attribution` alanı; **politika metni** spec'ten |
-| İzleme konusu başına ≥2 soru, ≥1 dahili-harici | `watch_topics.json` **PLACEHOLDER** (tek konu); kapı testi hazır |
+| İzleme konusu başına ≥2 soru, ≥1 dahili-harici | `config/watch-topics.json`: altı konu, 12 soru (M4). `fixtures/m0/watch_topics.json` sentetik korpusun yer tutucusudur |
 | R1–R8 → fixture/operasyonel kontrol | `requirements.json` + test (R4–R8 henüz `planned`) |
 
 ## M1 görev durumu
@@ -129,12 +137,27 @@ cargo run -p cvm-store -- search         viam.db "context compaction" [--project
 | Hipotez → stage → sonuç zinciri | Aynı snapshot'tan metin atıflarıyla; kanıt satırı atıflı; belirsiz numaralar işaretli |
 | Entegrasyon testleri | `crates/cvm-e2e/tests/m3_service.rs` (replay, silme, kapsam, `as_of`, cursor); gerçek depo: `m3_live.rs` |
 
-`topic` süzgeci yoktur: hiçbir kayıt henüz konu taşımaz (**M4**). Diğer sınırlar:
+`topic` süzgeci M4 ile geldi. Diğer sınırlar:
 [`m3-developer-guide.md`](m3-developer-guide.md), bölüm 5.
+
+## M4 görev durumu
+
+| Görev | Durum |
+|---|---|
+| arXiv Atom araması (`lastUpdatedDate`, sayfa sınırı, örtüşme) | `arxiv/`; sınır dolunca koşu `partial`, sonraki koşu kaldığı yerden sürer |
+| Ortak hız sınırı (tek bağlantı, ≥3 sn) | `provider_gate` tablosu; aynı depoyu kullanan süreçler paylaşır |
+| OAI-PMH `arXivRaw` mutabakatı | Günde bir; kayıt tarihleri yayın tarihlerinden ayrı tabloda |
+| GitHub Releases (sabit API sürümü, doğrulayıcılar, sayfalama, hız başlıkları) | `releases.rs`; 304 yalnızca eksiksiz bir önceki taramadan sonra başarı sayılır |
+| Yalnızca doğrulanmış kimlikle tekilleştirme | arXiv kimliği / sürümün sayısal kimliği. İncelenmiş eşleme tanımlı değil |
+| Sürümlü preprint, düzenlenmiş sürüm, geri çekilme | Aynı alım yolu; geri çekilme sağlayıcı kaydıyla doğrulanır, eski kanıt okunur kalır |
+| İzinli alan adları, sınırlar, yönlendirme, özel adres engeli | `http.rs` + gerçek soket testleri (`net.rs`) |
+| Kaydedilmiş fixture'lar + sınırlı canlı test | `fixtures/m4`, `live_external.rs` |
+| Altı izleme konusu, konu başına ≥2 soru | `config/watch-topics.json`; 12 sorunun beklenen kayıtları ilk 5'te (`m4_external.rs`) |
+
+Sınırlar: [`m4-developer-guide.md`](m4-developer-guide.md), bölüm 7.
 
 ## Bilinçli sınırlar (M2)
 
-* Yalnızca Git kaynağı; arXiv ve GitHub Releases adaptörleri **M4**.
 * Webhook için HTTP dinleyicisi, TLS ve kimlik doğrulama **M7**.
 * Özel depo/token kimlik doğrulaması gerçek bir özel depoyla denenmedi.
 * Ayrıntılı liste: [`m2-developer-guide.md`](m2-developer-guide.md), bölüm 7.

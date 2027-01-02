@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/iAA1JIV1f1iHJ1Y9pinhdCq3M7M</id>
+  <title>arXiv Query (recorded, trimmed)</title>
+  <updated>2027-01-01T23:58:55Z</updated>
+  
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>3</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2612.41420v1</id>
+    <title>Optimal Last-Iterate Rates for Strongly Convex Stochastic Gradient Descent</title>
+    <updated>2026-12-24T18:52:35Z</updated>
+    <link href="https://arxiv.org/abs/2612.41420v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.41420v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We study the optimal anytime convergence rate of the last iterate of stochastic gradient descent for nonsmooth strongly convex functions with predetermined step sizes. We prove that the optimal dimension-free anytime rate is $(\log t)/t$ for both deterministic and stochastic subgradients.</summary>
+    <category term="math.OC" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.PR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-24T18:52:35Z</published>
+    <arxiv:primary_category term="math.OC"/>
+    <author>
+      <name>Filippo de Feo</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.44591v1</id>
+    <title>AdaPolar: Noise-Aware Polar Optimization for Deep Learning</title>
+    <updated>2026-12-28T10:10:20Z</updated>
+    <link href="https://arxiv.org/abs/2612.44591v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.44591v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A small singular value of a stochastic gradient can reflect either a weak, persistent learning signal or minibatch noise -- two cases calling for opposite updates. Because raw singular energy multiplies cross-batch persistence by directional scale, large-scale noise can outrank weak steady signals and damping raw momentum suppresses the wrong modes. AdaPolar follows one principle: equalize gradient scales first, then shape the singular spectrum. Short-axis preconditioning ($k = \min(m,n)$) removes scale skew without $\mathcal{O}(m^2)$ states, turning selective polar shrinkage from hurting raw momentum into improving whitened updates even under optimized learning-rate schedules. Across basis refreshes, one scalar per row keeps rotated moments realizable, while our order-preserving quintic and online noise floor combine implicit and adaptive shrinkage into two tall polar GEMMs under one shared base learning rate. Pretraining LLaMA-1.2B (25.2B tokens), AdaPolar reaches 2.4460 validation loss, matches AdamW using 35% fewer tokens ($1.53\times$) and 32% less wall time ($1.48\times$; +3.7% full-run overhead), and transfers with unchanged defaults across heavy-tail noise, vision, 4 kHz nanopore decoding, and LoRA.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-28T10:10:20Z</published>
+    <arxiv:comment>34 pages, 5 figures, 10 tables. Code: https://github.com/fg12345678901/AdaPolar</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Mingyu Gao</name>
+    </author>
+    <author>
+      <name>Yijun Liu</name>
+    </author>
+    <author>
+      <name>Changhong Cai</name>
+    </author>
+    <author>
+      <name>Youxin Jiang</name>
+    </author>
+    <author>
+      <name>Yilin Wang</name>
+    </author>
+    <author>
+      <name>Qingfu Zhu</name>
+    </author>
+    <author>
+      <name>Wanxiang Che</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.49485v1</id>
+    <title>Regret-Minimax Clipping under Unknown Gradient Noise</title>
+    <updated>2026-12-30T23:29:38Z</updated>
+    <link href="https://arxiv.org/abs/2612.49485v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.49485v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We study how a first-order optimizer should turn noisy observations into bounded coordinate steps when the noise scale is unknown, and give a regret-minimax theory. With a known scale, the one-observation value is $1/2$, attained by clipping; with an unknown scale, it is $1$ for one observation and $3\sqrt{3}/8$ for two i.i.d. observations. The scale-free paired response $(X+Y)/(|X|+|Y|)$ attains the two-observation value and gives $1/2$ under symmetric noise, while the minimax rule is not unique: under heterogeneous symmetric noise the paired response progresses where $\operatorname{sign}(X+Y)$ stalls. An asymmetry barrier holds: every known-scale minimax rule lies in a quadratic band, and a single two-point skew law makes all such rules point uphill for gradients below $(\sqrt{5}-2)σ$, with an odd soft clip attaining the threshold. Extending the regret criterion to spectral constraints, we derive a minimax row-preconditioned polar update under uncertainty about row signs. Scale invariance and monotonicity characterize a family of power-law preconditioners, motivating Rhea, a row-wise RMS-preconditioned Muon optimizer. In a 100M-parameter BPE TinyStories study with three seeds, Rhea reaches 1.2030 at 1B tokens versus 1.2077 for Muon and 1.2450 for AdamW, and is lowest at both the 500M and 1B checkpoints.</summary>
+    <category term="math.OC" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-30T23:29:38Z</published>
+    <arxiv:comment>24 pages, 3 figures</arxiv:comment>
+    <arxiv:primary_category term="math.OC"/>
+    <author>
+      <name>Elioth Sanabria</name>
+    </author>
+  </entry>
+</feed>
