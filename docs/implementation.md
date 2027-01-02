@@ -11,8 +11,8 @@ Milestone Planı'nın **M0 (Uyumluluk ve sözleşmeler)**, **M1 (Depolama ve sü
 > **Durum:** `cargo test --workspace --locked` → **293 test geçiyor** (+5 bilinçli `#[ignore]`: dört ağ testi ve M7'ye kadar açık
 > kapsam boşluğu). `cargo fmt --check` ve `cargo clippy -D warnings` temiz (Rust 1.89.0, Windows 11). Dört ağ testi de elle
 > çalıştırıldı ve geçti (gerçek Cassandra deposu, arXiv, GitHub). Altı konunun tamamı gerçek arXiv'den 10 istekle tarandı: 466 makale.
-> **Doğrulanmayanlar:** gerçek Codex / Claude / Gemini istemcileriyle denenmedi; M4 Linux'ta çalıştırılmadı
-> (Unix'e özgü hook ve symlink testleri Windows'ta derlenmez, CI'da koşar).
+> **Doğrulanmayanlar:** gerçek Codex / Claude / Gemini istemcileriyle denenmedi. Linux'ta CI bütün olağan testleri geçti
+> (Unix'e özgü hook ve symlink testleri dahil); dört ağ testi yalnızca Windows'ta çalıştırıldı.
 > Ayrıntılar: [`m1-developer-guide.md`](m1-developer-guide.md), [`m2-developer-guide.md`](m2-developer-guide.md), [`m3-developer-guide.md`](m3-developer-guide.md), [`m3-change-guide.md`](m3-change-guide.md), [`m4-developer-guide.md`](m4-developer-guide.md), [`joint-tests.md`](joint-tests.md).
 > **Açık karar kaydı:** [`decisions/0001-fts-ranking-and-scope-isolation.md`](decisions/0001-fts-ranking-and-scope-isolation.md).
 
