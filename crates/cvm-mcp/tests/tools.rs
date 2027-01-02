@@ -8,6 +8,9 @@ use common::{check_schema, Client};
 mod git;
 use git::{seed_cassandra_like, Env};
 
+#[path = "../../cvm-sync/tests/common/provider.rs"]
+mod provider;
+
 use serde_json::{json, Value};
 
 const TOOLS: [&str; 3] = ["get_item", "get_source_status", "search_knowledge"];
@@ -155,6 +158,11 @@ fn correctable_mistakes_are_tool_errors_and_malformed_requests_are_protocol_erro
             json!({"query": "x1", "as_of": "2000-01-01T00:00:00Z"}),
             "as_of_out_of_range",
         ),
+        (
+            "search_knowledge",
+            json!({"query": "x1", "topic": "llm"}),
+            "not_found",
+        ),
         ("get_item", json!({"item_id": "work:a/b"}), "not_found"),
         (
             "get_source_status",
@@ -171,7 +179,7 @@ fn correctable_mistakes_are_tool_errors_and_malformed_requests_are_protocol_erro
     // Şemaya uymayan argümanı SDK yakalar; model düzeltebilsin diye o da araç hatasıdır ve alanı adıyla söyler.
     for (arguments, needle) in [
         (json!({}), "query"),
-        (json!({"query": "a b", "topic": "x"}), "topic"),
+        (json!({"query": "a b", "topik": "x"}), "topik"),
         (json!({"query": "a b", "kinds": ["paper"]}), "paper"),
         (json!({"query": "a b", "limit": -1}), "-1"),
         (json!({"query": 5}), "string"),
@@ -291,6 +299,57 @@ fn a_running_server_serves_new_publications_and_keeps_old_cursors_and_as_of() {
         ),
         "not_found"
     );
+}
+
+/// M4: konu süzgeci ve geri çekilme bilgisi, ilan edilen şemalara uyarak binary'den okunur.
+#[test]
+fn papers_are_filtered_by_topic_and_a_withdrawal_is_reported() {
+    let mut e = provider::Ext::new();
+    let mut p = provider::paper("2612.00001", "2026-12-28T09:00:00Z", &["alpha"]);
+    e.world().papers = vec![
+        p.clone(),
+        provider::paper("2612.00002", "2026-12-28T09:00:00Z", &["beta"]),
+    ];
+    let engine = e.arxiv("reconcile_hours = 0");
+    e.run(&engine);
+    let mut c = Client::ready(&[("CVM_DB", e.db.to_str().unwrap())]);
+    let advertised = tools(&mut c);
+    let call = |c: &mut Client, tool: &str, args: Value| {
+        check_schema(&find(&advertised, tool)["inputSchema"], &args).unwrap();
+        let v = c.ok(tool, args);
+        check_schema(&find(&advertised, tool)["outputSchema"], &v).unwrap();
+        v
+    };
+    let r = call(
+        &mut c,
+        "search_knowledge",
+        json!({"query": "abstract", "topic": "topic-b"}),
+    );
+    assert_eq!(r["results"].as_array().unwrap().len(), 1, "{r}");
+    assert_eq!(r["results"][0]["topics"], json!(["topic-b"]));
+    assert_eq!(
+        r["results"][0]["citations"][0]["locator"]["url"],
+        "https://arxiv.org/abs/2612.00002v1"
+    );
+    let st = call(&mut c, "get_source_status", json!({}));
+    assert_eq!(st["sources"][0]["topics"][0]["topic"], "topic-a", "{st}");
+
+    (p.version, p.withdrawn) = (2, true);
+    p.updated = "2026-12-29T09:00:00Z".into();
+    p.comment = "withdrawn: wrong proof".into();
+    e.world().papers[0] = p;
+    e.clock.advance(3600);
+    e.run(&engine);
+    let i = call(
+        &mut c,
+        "get_item",
+        json!({"item_id": "work:arxiv/2612.00001"}),
+    );
+    assert_eq!(i["item"]["withdrawal"]["version"], "v2", "{i}");
+    assert!(i["item"]["withdrawal"]["reason"]
+        .as_str()
+        .unwrap()
+        .contains("wrong proof"));
 }
 
 #[test]

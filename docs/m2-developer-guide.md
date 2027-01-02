@@ -37,7 +37,7 @@ path policy allows, maps files to works, stores immutable revisions, and publish
 
 | Not in M2 | Where it lands |
 | --- | --- |
-| arXiv and GitHub Releases adapters | M4 |
+| arXiv and GitHub Releases adapters | M4 (done, see [`m4-developer-guide.md`](m4-developer-guide.md)) |
 | Wiring `cvm-mcp` tools to the store | M3 |
 | An HTTP listener for webhooks, TLS, authentication | M7 |
 | Claim and review workflow | M5 |

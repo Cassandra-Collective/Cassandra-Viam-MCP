@@ -52,8 +52,29 @@ pub fn add_secs(ts: &str, secs: i64) -> Result<String> {
     Ok(format_epoch(parse_epoch(ts)? + secs))
 }
 
+/// RFC 1123 tarihi (`Mon, 12 Jun 2017 17:57:34 GMT`) → depo biçimi.
+/// HTTP başlıkları ve arXivRaw sürüm tarihleri bu biçimdedir.
+pub fn parse_http_date(s: &str) -> Option<String> {
+    const MONTHS: [&str; 12] = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    let parts: Vec<&str> = s.split_whitespace().collect();
+    let [_, day, month, year, time, "GMT" | "UTC"] = parts[..] else {
+        return None;
+    };
+    let month = MONTHS.iter().position(|m| *m == month)? + 1;
+    let day: u32 = day.parse().ok()?;
+    let out = format!("{year}-{month:02}-{day:02}T{time}Z");
+    cvm_store::validate_utc(&out).ok()?;
+    Some(out)
+}
+
 pub trait Clock: Send + Sync {
     fn now(&self) -> String;
+    /// Gerçek saatte bekler; elle yönetilen saatte saati ilerletir (testler beklemez).
+    fn sleep(&self, secs: u64) {
+        std::thread::sleep(std::time::Duration::from_secs(secs));
+    }
 }
 
 pub struct SystemClock;
@@ -88,11 +109,17 @@ impl Clock for ManualClock {
     fn now(&self) -> String {
         format_epoch(self.0.load(Ordering::SeqCst))
     }
+    fn sleep(&self, secs: u64) {
+        self.advance(secs as i64);
+    }
 }
 
 impl<T: Clock + ?Sized> Clock for std::sync::Arc<T> {
     fn now(&self) -> String {
         (**self).now()
+    }
+    fn sleep(&self, secs: u64) {
+        (**self).sleep(secs)
     }
 }
 

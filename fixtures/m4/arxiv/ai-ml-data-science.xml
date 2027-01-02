@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/eHVUrOT0n98PRN98COqFIcYJ3Wk</id>
+  <title>arXiv Query (recorded, trimmed)</title>
+  <updated>2027-01-01T23:59:13Z</updated>
+  
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>3</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2612.41791v1</id>
+    <title>Doubly Robust Causal Inference in Vertically Federated Data</title>
+    <updated>2026-12-25T05:32:48Z</updated>
+    <link href="https://arxiv.org/abs/2612.41791v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.41791v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Estimating causal treatment effects in vertically federated data is challenging because confounders are distributed across multiple parties, each collecting different features. While most vertical federated learning methods focus on prediction, causal inference approaches and their statistical guarantees remain underdeveloped. We propose a doubly robust framework for estimating the average treatment effect (ATE) in this setting. It uses linear-kernel logistic regression for propensity scores and linear-kernel ridge regression for outcomes, computed from client-level Gram matrices sent once, so detailed covariate data are not transferred. The federated procedure solves the same estimating equations as the classical Augmented Inverse Propensity Weighted (AIPW) estimator. Under standard identification assumptions and mild regularity conditions, the nuisance estimators are consistent, yielding an efficient estimator that preserves double robustness when combined with cross-fitting. The server can also form nonlinear kernels from the same aggregated Gram matrix without further communication. On synthetic data and the Infant Health and Development Program (IHDP) benchmark, the federated ATE estimates are nearly identical to those from pooled data, regardless of sample size or number of clients. Nominal 95% confidence intervals cover the true ATE in 94-95% of synthetic replicates, but in only 79% on IHDP, where the linear outcome model is misspecified. In further synthetic experiments, a low-rank approximation reproduces the estimate with about 1% of the communication at 5,000 units, and a quadratic kernel removes most of the bias from confounding through cross-client interactions. Accurate and efficient causal inference is thus possible without centralizing raw covariates, provided that the server may hold the aggregated Gram matrix.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.AP" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-25T05:32:48Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Minh T. Phan</name>
+    </author>
+    <author>
+      <name>Pulakesh Upadhyaya</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.44379v1</id>
+    <title>CLOUDSPLAT: Distributional Contrastive Learning for Tabular Data</title>
+    <updated>2026-12-28T07:13:00Z</updated>
+    <link href="https://arxiv.org/abs/2612.44379v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.44379v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Evaluating whether a learned encoder separates classes well currently requires training a downstream classifier, an expensive, protocol-dependent step that conflates representation quality with classifier choice. We propose the CloudSplat Separability Index (CSSI), a differentiable two-sample test statistic that answers this question directly: it tests whether the distributions of within-class and between-class embedding distances are separable. CSSI sorts both distance collections and compares them position-by-position via a penalized 1D Wasserstein distance with a generalized p-mean: at p = 1 it reduces to a standard average-difference test (analogous to a t-statistic on sorted distances), while p approaching infinity focuses on the single worst-separated quantile position (the W-infinity distance on sorted distances). Unlike kNN accuracy or silhouette (which are non-differentiable), CSSI is differentiable, enabling its direct use as a training loss. We demonstrate this bridge in two roles: (a) As a training loss: plugging CSSI into a contrastive learning framework (CloudSplat) yields state-of-the-art tabular embeddings, winning on 6/7 datasets at 5 percent labels against five loss baselines, 7/11 benchmarks against SCARF, and achieving rank 1.9 among six SSL methods, all with a frozen encoder; (b) As a probe-free diagnostic: CSSI achieves Spearman rho in [+0.73, +0.92] with linear-probe accuracy across three foundation-model architectures on 19 datasets, correctly identifies separability on non-convex geometries where centroid-based metrics fail, and (unlike all competing diagnostics) can be directly optimized. The p parameter provides explicit sensitivity control: low p tests average separation, high p tests worst-case separation, enabling practitioners to tune the test's power profile to their application.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-28T07:13:00Z</published>
+    <arxiv:comment>Accepted at ICML 2026 Workshop on Hypothesis Testing, Seoul, South Korea, 2026</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Amir Raza</name>
+    </author>
+    <author>
+      <name>Mayank Jauhari</name>
+    </author>
+    <author>
+      <name>Vikash Sharma</name>
+    </author>
+    <author>
+      <name>Vipul Joshi</name>
+    </author>
+    <author>
+      <name>Boris N Oreshkin</name>
+    </author>
+    <author>
+      <name>Anurag Tripathi</name>
+    </author>
+    <author>
+      <name>Christos Faloutsos</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2612.46600v1</id>
+    <title>Derivation-SQL: A Cost-Effective Graph-Based Framework for Text-to-SQL</title>
+    <updated>2026-12-29T13:38:41Z</updated>
+    <link href="https://arxiv.org/abs/2612.46600v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2612.46600v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Text-to-SQL enables users to query relational databases in natural language and has broad applications. However, existing retrieval approaches based on question semantics may ignore the derivation relationships among SQL queries. In contrast, structure-based approaches that use predicted SQL require an additional generation step, increasing inference cost. To address these issues, we propose Derivation-SQL, a cost-effective Text-to-SQL framework that uses SQL derivation graphs to retrieve structurally relevant examples directly from natural language questions. We first construct an SQL derivation graph (DG) by decomposing training SQL queries into subqueries and connecting queries through derivation relationships. This process also expands the pool of few-shot candidates. We then design a DG-based embedding network (DGE) that encodes text semantics and SQL derivation relationships. The network encodes examples offline and maps natural language questions to the same embedding space online. A tailored pipeline with improved prompts seamlessly integrates these components into an end-to-end solution. Experiments on BIRD and Spider show that Derivation-SQL achieves competitive execution accuracy with low token consumption, reaching a Pareto-optimal balance between accuracy and cost. With GPT-4o, Derivation-SQL achieves execution accuracy of 72.56% on BIRD-Dev, which costs less than half the token usage of other representative approaches.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-12-29T13:38:41Z</published>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Junxiang Jiang</name>
+    </author>
+    <author>
+      <name>Longxu Sun</name>
+    </author>
+    <author>
+      <name>Xin Huang</name>
+    </author>
+    <author>
+      <name>Jianliang Xu</name>
+    </author>
+  </entry>
+</feed>
